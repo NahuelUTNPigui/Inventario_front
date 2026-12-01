@@ -219,7 +219,7 @@
         <div>
             <label
                 for="Cliente"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block uppercase font-medium text-gray-700 dark:text-gray-300 mb-2"
             >
                 Cliente
             </label>

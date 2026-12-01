@@ -17,14 +17,17 @@
 * movimientos
 
 # Mejoras
+* Eliminar la lista de pendientes
+* Esta tardando mucho. Capaz guardar en un cache en local y que vaya preguntando por la ultima actualizacion
+
 * Ingreso duplicado pero el segundo cero, capaz double clickear
 * Egresar y cerrar el movimiento 
 
 * Eliminar movimientos es lento
 * Elimino movimiento y el lote aparecer
-* desengresar pendientes, deshacer acciones
+
 * Guardar ingreso y egreso al mismo tiempo, cons 2 remitos distintos
-* Multiples remitos
+* Multiples movimientos, como múltiples remitos
 
 
 # Tarifario
@@ -68,8 +71,9 @@
 * quitar Input del crear egreso ?? 
 
 #  Listos
+* desengresar pendientes, deshacer acciones
 # # Eliminar movimientos
-* Los movimientos de ingreso tienen un atributo que dice esIngreso, si es verdadero, te va preguntar si queres borrar el lote
+* Los movimientos de ingreso tienen un atributo que dice primero, se va a borrar el lote
 
 * ctrl + f en los buscaodres
 * El buscador por nombre de productos se ve chico 
