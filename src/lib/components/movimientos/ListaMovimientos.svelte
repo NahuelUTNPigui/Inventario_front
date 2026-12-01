@@ -20,6 +20,7 @@
         clickFila = (id) => {},
         todos = $bindable(false),
         pageSize = $bindable(15),
+        listaUndo =[]
     } = $props();
 
     let pyfila = "py-1";

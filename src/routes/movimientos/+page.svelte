@@ -289,7 +289,7 @@
             let datadetalle = {
                 pendiente: pendiente,
                 cantidad: cantidaddetalle ,
-                pendienteViejo:0
+                //pendienteViejo:0
             };
             //undo
             listaUndo.splice(idx_deta,1)
@@ -332,7 +332,7 @@
         let datadetalle = {
             pendiente: 0,
             cantidad: cantidaddetalle + pendientedetalle,
-            pendienteViejo:pendientedetalle
+            //pendienteViejo:pendientedetalle
         };
         //undo
         let undoMove = {
@@ -436,6 +436,7 @@
                     {openEditModal}
                     {openEgresoModal}
                     {confirmUndo}
+                    {listaUndo}
                 />
             </div>
         </div>
@@ -453,6 +454,7 @@
                 {openEditModal}
                 {openEgresoModal}
                 {confirmUndo}
+                {listaUndo}
             />
         </div>
     {:else}

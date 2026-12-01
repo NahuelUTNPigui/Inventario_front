@@ -20,6 +20,7 @@
         clickFila = (id) => {},
         todos = $bindable(false),
         pageSize = $bindable(15),
+        listaUndo=[]
     } = $props();
 
     function onChangePageSize() {
@@ -41,6 +42,10 @@
 
     let totalPaginas = $derived(Math.ceil(count / pageSize));
     let pyfila = "py-1";
+    function enLista(iddeta){
+        let idx = listaUndo.findIndex(d=>d.iddetalle==iddeta)
+        return idx != -1
+    }
 </script>
 
 <div class="max-h-[600px] overflow-y-auto custom-scrollbar">
@@ -140,7 +145,7 @@
                                     <Egreso size="size-6" />
                                 </button>
                             {/if}
-                            {#if t.pendienteViejo > 0}
+                            {#if enLista(t.id) > 0}
                                 <button
                                     onclick={() =>
                                         confirmUndo(t.id)}
