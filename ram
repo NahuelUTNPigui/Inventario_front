@@ -1,11 +1,13 @@
 # Edición
 * La clave es crear una cadena de detalles. El detalle apunta al siguiente y como el lote apunta al últim. Una linked lista
+* Basicamente es: Cuando guardo un movimiento, le digo al último detalle , ahora apunta a este nuevo detalle y no apuntes al lote . Este detalle como es el último apunta solo al lote
+* Editar empuja a los movimientos
+
 
 # UNDO
-
 * Realizar un egreso de pendiente a egreso
-* Realizar un egreso 
-* Realizar un ingreso
+* Realizar un egreso ( es eliminarlo) 
+* Realizar un ingreso (es eliminar)
 * Funciona en la compu en local? y guardar los valores anteriores. Si pones undo, pisa una info con la otra
 
 
@@ -22,7 +24,7 @@
 * Elimino movimiento y el lote aparecer
 * desengresar pendientes, deshacer acciones
 * Guardar ingreso y egreso al mismo tiempo, cons 2 remitos distintos
-
+* Multiples remitos
 
 
 # Tarifario

@@ -61,7 +61,15 @@
     };
     let detalleFiltos = $state(defaultFiltros);
     let storageFiltro = createStorageProxy("movimientoFiltros", defaultFiltros);
+    let defaultUndo = {
+        listaUndo:[]
+    }
+    let detalleUndo = $state(defaultUndo)
+    let storageUndo = createStorageProxy("listaUndo",defaultUndo)
     //fin storage
+    //undo list
+    let listaUndo = $state([])
+    //fin undo
     function limpiarFiltros() {
         buscar = "";
         cliente = "";
@@ -245,6 +253,8 @@
     }
     onMount(async () => {
         detalleFiltos = storageFiltro.load();
+        detalleUndo = storageUndo.load()
+        listaUndo = detalleUndo.listaUndo
         cliente = detalleFiltos.cliente;
         tipo = detalleFiltos.tipo;
         fechadesde = detalleFiltos.fechadesde;
@@ -262,6 +272,58 @@
     let pendientedetalle = $state(0);
     let cantidadlote = $state(0);
     let pendientelote = $state(0);
+    async function undoEgreso(iddeta) {
+        let idx_deta = listaUndo.findIndex(d=>d.iddetalle==iddeta)
+        if(idx_deta !=- 1){
+            let undoMove = listaUndo[idx_deta]
+            let pendiente = undoMove.pendiente
+            cantidadlote = undoMove.cantidadlote
+            pendientelote = undoMove.pendientelote
+            cantidaddetalle = undoMove.cantidaddetalle
+            iddetalle = undoMove.iddetalle
+            idlotedetalle = undoMove.idlote
+            let datalote = {
+                cantidad: cantidadlote ,
+                pendiente: pendientelote ,
+            };
+            let datadetalle = {
+                pendiente: pendiente,
+                cantidad: cantidaddetalle ,
+                pendienteViejo:0
+            };
+            //undo
+            listaUndo.splice(idx_deta,1)
+            detalleUndo.listaUndo=listaUndo
+            storageUndo.save(detalleUndo)
+            //fin undo
+            try {
+            await pb
+                .collection("detallemovimientos")
+                .update(iddetalle, datadetalle);
+                await pb.collection("lotes").update(idlotedetalle, datalote);
+                Swal.fire("Éxito deshacer", "Se logró deshacer el egreso", "success");
+                await getData();
+                filterUpdate();
+            } catch (err) {
+                Swal.fire("Error deshacer", "No se logró deshacer el egreso", "error");
+            }
+
+        }
+    }
+    function confirmUndo(iddeta){
+        Swal.fire({
+            title: "Deshacer egreso",
+            text: "¿Seguro que deseas deshacer el egreso?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Si",
+            cancelButtonText: "No",
+        }).then(async (result) => {
+            if (result.value) {
+                await undoEgreso(iddeta);
+            }
+        });
+    }
     async function crearEgreso() {
         let datalote = {
             cantidad: cantidadlote - pendientedetalle,
@@ -270,7 +332,21 @@
         let datadetalle = {
             pendiente: 0,
             cantidad: cantidaddetalle + pendientedetalle,
+            pendienteViejo:pendientedetalle
         };
+        //undo
+        let undoMove = {
+            iddetalle,
+            idlote:idlotedetalle,
+            pendiente:pendientedetalle,
+            cantidadlote,
+            pendientelote,
+            cantidaddetalle
+        }
+        listaUndo.push(undoMove)
+        detalleUndo.listaUndo=listaUndo
+        storageUndo.save(detalleUndo)
+        ///
         try {
             await pb
                 .collection("detallemovimientos")
@@ -359,6 +435,7 @@
                     {openViewModal}
                     {openEditModal}
                     {openEgresoModal}
+                    {confirmUndo}
                 />
             </div>
         </div>
@@ -375,6 +452,7 @@
                 {openViewModal}
                 {openEditModal}
                 {openEgresoModal}
+                {confirmUndo}
             />
         </div>
     {:else}
@@ -383,7 +461,7 @@
 </Navbar>
 <dialog id="egresomov" class="modal">
     <div class="modal-box">
-        <h3 class="text-lg font-bold">Editar detalle</h3>
+        <h3 class="text-lg font-bold">Crear egreso</h3>
         <div class="grid grid-cols-1 gap-1 lg:gap-6 mx-1 mb-2">
             <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
                 <label for="productodetalle" class="label mb-0 pb-0">

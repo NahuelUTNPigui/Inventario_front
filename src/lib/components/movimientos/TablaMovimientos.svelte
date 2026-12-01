@@ -7,6 +7,7 @@
     import Plus from "../svg/Plus.svelte";
     import { shorterWord } from "$lib/genericos/strings";
     import Egreso from "../svg/Egreso.svelte";
+    import Undo from "../svg/Undo.svelte";
     let {
         movimientosrows = [],
         selecthash = {},
@@ -14,6 +15,7 @@
         openEditModal = (_p) => {},
         openDelModal = (_p) => {},
         openEgresoModal = (_p) => {},
+        confirmUndo = (_p) => {},
         clickTodos = () => {},
         clickFila = (id) => {},
         todos = $bindable(false),
@@ -136,6 +138,15 @@
                                     class="hover:cursor-pointer hover:scale-105"
                                 >
                                     <Egreso size="size-6" />
+                                </button>
+                            {/if}
+                            {#if t.pendienteViejo > 0}
+                                <button
+                                    onclick={() =>
+                                        confirmUndo(t.id)}
+                                    class="hover:cursor-pointer hover:scale-105"
+                                >
+                                    <Undo size="size-6" />
                                 </button>
                             {/if}
                             <button
