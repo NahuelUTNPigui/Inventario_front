@@ -7,6 +7,24 @@
             NOMBRE:item.nombre
         };
     }
+    let inputRef = $state(null);
+    function handleBuscadorKeydown(event) {
+        if (inputRef) {
+            // Detectar Ctrl+E o Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === "f") {
+                event.preventDefault();
+                inputRef.focus();
+            }
+        }
+    }
+    // Agregar listener al montar
+    $effect(() => {
+        document.addEventListener('keydown', handleBuscadorKeydown);
+        
+        return () => {
+            document.removeEventListener('keydown', handleBuscadorKeydown);
+        };
+    });
 </script>
 
 <div class="container mx-auto py-1 px-4 max-w-7xl w-full xl:w-3/4">
@@ -68,6 +86,7 @@
                 `}
                     bind:value={buscar}
                     oninput={filterUpdate}
+                    bind:this={inputRef}
                 />
                 <svg
                     xmlns="http://www.w3.org/2000/svg"

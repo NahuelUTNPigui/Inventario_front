@@ -16,12 +16,30 @@
         prepararData=(item)=>{}
     } = $props();
     let botonRef = $state(null);
+    let inputRef = $state(null);
     // Se ejecuta automáticamente cuando el componente se monta
     // y botonRef ya está disponible en el DOM
     $effect(() => {
         if (botonRef) {
             botonRef.focus();
         }
+    });
+    function handleBuscadorKeydown(event) {
+        if (inputRef) {
+            // Detectar Ctrl+E o Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === "f") {
+                event.preventDefault();
+                inputRef.focus();
+            }
+        }
+    }
+    // Agregar listener al montar
+    $effect(() => {
+        document.addEventListener('keydown', handleBuscadorKeydown);
+        
+        return () => {
+            document.removeEventListener('keydown', handleBuscadorKeydown);
+        };
     });
 </script>
 
@@ -115,6 +133,7 @@
                             border border-transparent
                             
                         `}
+                        bind:this={inputRef}
                         bind:value={buscar}
                         oninput={filterUpdate}
                     />

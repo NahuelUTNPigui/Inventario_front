@@ -186,7 +186,8 @@
             lote: "",
             movimiento: "",
             historial:0,
-            remito:remitolote
+            remito:remitolote,
+            primero:true
         };
         try {
             let recordc = await pb.collection("lotes").create(data);

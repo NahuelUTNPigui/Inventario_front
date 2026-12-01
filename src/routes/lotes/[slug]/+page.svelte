@@ -403,6 +403,7 @@
                 movimiento: "",
                 historial: 0,
                 remito,
+                primero:true
             };
             let data = {
                 codigo,

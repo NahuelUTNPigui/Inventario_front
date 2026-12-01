@@ -216,7 +216,7 @@
             data={productosrows}
         />
         
-        <div class={`container mx-auto py-1 px-4 max-w-7xl w-full xl:w-3/4 `}>
+        <div class={`container mx-auto py-1 px-4 max-w-7xl w-full `}>
             <div
                 class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1 my-2"
             >
@@ -231,7 +231,7 @@
         <!--Tabla-->
         <div
             class={`
-                hidden w-full xl:w-3/4 md:grid
+                hidden w-full md:grid
                 mx-auto py-0 my-0 px-4 max-w-7xl  
             `}
         >
