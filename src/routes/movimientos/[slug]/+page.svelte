@@ -69,7 +69,9 @@
     let unidades = $state([]);
     let stock = $state([]);
     let stockrows = $state([]);
-    let devoluciones = $state([])
+    let devoluciones = $state([]);
+    //eliminar lote
+    let eliminarlote = $state(false);
     //ids
     let idlote = $state("");
     let idproducto = $state("");
@@ -90,7 +92,7 @@
     //Cantidad lote
     let cantidadlote = $state(0);
     let pendientelote = $state(0);
-    
+
     let cantidadlotenegativa = $derived(cantidadlote < 0);
     //lote individuaal
     let producto = $state("");
@@ -286,6 +288,9 @@
                         cantidad: nuevacantidad,
                         pendiente: pendientedetalle,
                     };
+                    if(fila.primero){
+                        loteupdate.active = false
+                    }
                     await pb.collection("lotes").update(lote.id, loteupdate);
                 }
             }
@@ -332,6 +337,9 @@
                             cantidad: nuevacantidad,
                             pendiente: nuevopendiente,
                         };
+                        if (deta.primero) {
+                            loteupdate.active = false;
+                        }
                         await pb
                             .collection("lotes")
                             .update(lote.id, loteupdate);
@@ -362,6 +370,7 @@
         }
     }
     function confirmEliminarDetalle(p_id) {
+        
         Swal.fire({
             title: "Eliminar detalle",
             text: "¿Seguro que deseas eliminar el detalle?",
@@ -469,7 +478,7 @@
                     lote: "",
                     nombrelote: "",
                     pendiente,
-                    devolucion :0
+                    devolucion: 0,
                 };
                 detalles.push(fila);
             }
@@ -525,7 +534,7 @@
                     remito,
                     cliente,
                     nombrelote: lote,
-                    devolucion:0
+                    devolucion: 0,
                 };
                 detalles.push(fila);
             }
@@ -564,7 +573,11 @@
             malverificadolote = true;
         }
     }
-    function seleccionarLoteMovimiento(p_cantidad, p_pendiente = 0,p_devolucion=0) {
+    function seleccionarLoteMovimiento(
+        p_cantidad,
+        p_pendiente = 0,
+        p_devolucion = 0,
+    ) {
         if (p_cantidad < 0) {
             Swal.fire(
                 "Cantidad negativa",
@@ -621,9 +634,9 @@
                     remito: filastock.remito,
                     cliente,
                     nombrelote: filastock.lote,
-                    devolucion:p_devolucion
+                    devolucion: p_devolucion,
                 };
-                devoluciones.push(fila)
+                devoluciones.push(fila);
                 detalles.push(fila);
             }
         }
@@ -713,9 +726,12 @@
                         lote: filalote,
                         cliente: fila.cliente,
                         remito: remitoMov,
+                        primero: false,
                     };
                     if (fila.conlote) {
-                        detalle.historial = cantidadlote;
+                        detalle.istorial = cantidadlote;
+                    } else {
+                        detalle.primero = true;
                     }
                     let recorddetalle = await pb
                         .collection("detallemovimientos")
@@ -730,7 +746,7 @@
                 await getStocks();
                 stockrows = stock.filter((s) => s.cliente == cliente);
                 detalles = [];
-                devoluciones = []
+                devoluciones = [];
                 fecha = "";
                 fechavencimiento = "";
                 observacion = "";
@@ -761,16 +777,17 @@
                     .create(movimiento);
                 for (let i = 0; i < detalles.length; i++) {
                     let fila = detalles[i];
-                    
+
                     let lotedata = {
-                        cantidad: fila.cantidadlote - fila.cantidad + fila.devolucion,
+                        cantidad:
+                            fila.cantidadlote - fila.cantidad + fila.devolucion,
                         pendiente: fila.pendientelote + fila.pendiente,
                     };
-                    
+
                     if (lotedata.cantidad <= 0 && cerrarLotes) {
                         lotedata.cerrado = 1;
                     }
-                    
+
                     let detalle = {
                         movimiento: recordmov.id,
                         cantidad: fila.cantidad,
@@ -786,24 +803,24 @@
                     let recorddetalle = await pb
                         .collection("detallemovimientos")
                         .create(detalle);
-                    
-                    lotedata.detallemovimiento = recorddetalle.id
+
+                    lotedata.detallemovimiento = recorddetalle.id;
                     let recordlote = await pb
                         .collection("lotes")
                         .update(fila.idfila, lotedata);
                 }
-                movimiento.ingreso = 0
-                movimiento.codigo = "devolucion: " +movimiento.codigo
+                movimiento.ingreso = 0;
+                movimiento.codigo = "devolucion: " + movimiento.codigo;
                 let recorddev = await pb
                     .collection("movimientos")
                     .create(movimiento);
                 for (let i = 0; i < devoluciones.length; i++) {
                     let fila = devoluciones[i];
                     let lotedata = {
-                        cantidad: fila.cantidadlote - fila.cantidad + fila.devolucion,
-                        
+                        cantidad:
+                            fila.cantidadlote - fila.cantidad + fila.devolucion,
                     };
-                    
+
                     let detalle = {
                         movimiento: recorddev.id,
                         cantidad: fila.devolucion,
@@ -829,7 +846,7 @@
                 await getStocks();
                 stockrows = stock.filter((s) => s.cliente == cliente);
                 detalles = [];
-                devoluciones = []
+                devoluciones = [];
                 selectedLote = "";
                 codigoproducto = "";
                 idproducto = "";
@@ -1191,13 +1208,16 @@
             <form method="dialog">
                 <button
                     class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
-                    onclick={cerrarProducto}>Cerrar</button
+                    onclick={cerrarProducto}
                 >
+                    Cerrar
+                </button>
                 <button
                     onclick={guardarProducto}
                     class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
-                    >Guardar</button
                 >
+                    Guardar
+                </button>
             </form>
         </div>
     </div>
@@ -1216,8 +1236,8 @@
                             text-gray-500
                         "
                     >
-                        Producto :{productodetalle}</span
-                    >
+                        Producto :{productodetalle}
+                    </span>
                 </label>
             </div>
             <div class="mb-1 lg:mb-0 flex flex-col">
@@ -1230,8 +1250,8 @@
                             text-gray-500
                         "
                     >
-                        Unidad</span
-                    >
+                        Unidad
+                    </span>
                 </label>
                 <select
                     class="
@@ -1258,8 +1278,8 @@
                             text-gray-500
                         "
                     >
-                        Cantidad</span
-                    >
+                        Cantidad
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -1281,8 +1301,8 @@
                             text-gray-500
                         "
                         >
-                            Pendiente</span
-                        >
+                            Pendiente
+                        </span>
                     </label>
                     <label class="input-group">
                         <input
@@ -1299,13 +1319,15 @@
             <form method="dialog">
                 <button
                     class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
-                    >Cerrar</button
                 >
+                    Cerrar
+                </button>
                 <button
                     onclick={editarDetalle}
                     class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
-                    >Editar</button
                 >
+                    Editar
+                </button>
             </form>
         </div>
     </div>

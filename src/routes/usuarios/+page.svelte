@@ -20,10 +20,11 @@
     let usuariosrows = $state([]);
     let nivellogged = $state(0);
     function filterUpdate() {
+        console.log(buscar)
         usuariosrows = usuarios;
         if (buscar != "") {
             usuariosrows = usuariosrows.filter((t) =>
-                t.nombre
+                t.name
                     .toLocaleLowerCase()
                     .includes(buscar.toLocaleLowerCase()),
             );

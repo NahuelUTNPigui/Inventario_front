@@ -5,7 +5,7 @@
     import { slide } from "svelte/transition";
     import estilos from "$lib/estilos";
     import Exportar from "../Exportar.svelte";
-    let buttonRef = $state(null);
+    
     let {
         buscar = $bindable(""),
         cliente = $bindable(""),
@@ -18,7 +18,8 @@
         data = [],
         enclientes = false,
     } = $props();
-    
+    let buttonRef = $state(null);
+    let inputRef = $state(null);
     export function setFocus() {
         buttonRef.focus();
     }
@@ -39,10 +40,27 @@
                 : "",
         };
     }
+    function handleBuscadorKeydown(event) {
+        if (inputRef) {
+            // Detectar Ctrl+E o Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === "f") {
+                event.preventDefault();
+                inputRef.focus();
+            }
+        }
+    }
+    // Agregar listener al montar
+    $effect(() => {
+        document.addEventListener('keydown', handleBuscadorKeydown);
+        
+        return () => {
+            document.removeEventListener('keydown', handleBuscadorKeydown);
+        };
+    });
 </script>
 
 <div
-    class={`container mx-auto py-1 px-4 max-w-7xl w-full ${enclientes ? "" : "xl:w-3/4"}`}
+    class={`container mx-auto py-1 px-4 max-w-7xl w-full `}
 >
     <!--Header-->
     <div
@@ -102,6 +120,7 @@
                 `}
                     bind:value={buscar}
                     oninput={filterUpdate}
+                    bind:this={inputRef}
                 />
                 <svg
                     xmlns="http://www.w3.org/2000/svg"

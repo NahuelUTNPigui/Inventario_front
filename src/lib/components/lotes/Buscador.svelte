@@ -11,7 +11,7 @@
         buscar = $bindable(""),
         cliente = $bindable(""),
         codigo = $bindable(""),
-        
+
         estado = $bindable(""),
         fechadesde = $bindable(""),
         fechahasta = $bindable(""),
@@ -33,16 +33,16 @@
         { id: 0, nombre: "Abierto" },
         { id: 1, nombre: "Cerrado" },
     ];
-    let buttonRef = $state(null);
+    let botonRef = $state(null);
+    let inputRef = $state(null);
     export function setFocus() {
-        buttonRef.focus();
+        botonRef.focus();
     }
 
     let openFilter = $state(false);
 
     function prepararData(item) {
         return {
-            
             CODIGO_PRODUCTO: item.expand ? item.expand.producto.codigo : "",
             PRODUCTO: item.expand ? item.expand.producto.nombre : "",
             CANTIDAD: item.cantidad,
@@ -63,12 +63,28 @@
             LOTE: item.lote,
         };
     }
-    let botonRef = $state(null);
-    
+
     $effect(() => {
         if (botonRef) {
             botonRef.focus();
         }
+    });
+    function handleBuscadorKeydown(event) {
+        if (inputRef) {
+            // Detectar Ctrl+E o Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === "f") {
+                event.preventDefault();
+                inputRef.focus();
+            }
+        }
+    }
+    // Agregar listener al montar
+    $effect(() => {
+        document.addEventListener('keydown', handleBuscadorKeydown);
+        
+        return () => {
+            document.removeEventListener('keydown', handleBuscadorKeydown);
+        };
     });
 </script>
 
@@ -131,6 +147,7 @@
                 `}
                     bind:value={buscar}
                     oninput={filterUpdate}
+                    bind:this={inputRef}
                 />
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -155,7 +172,6 @@
                         bg-white  border-gray-300  hover:bg-gray-300 dark:bg-transparent 
                         dark:hover:bg-gray-600 dark:border-gray-600 dark:text-white
                     `}
-                    bind:this={buttonRef}
                     onclick={nuevo}
                     bind:this={botonRef}
                 >

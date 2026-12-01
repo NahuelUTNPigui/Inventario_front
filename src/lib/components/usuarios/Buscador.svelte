@@ -1,6 +1,7 @@
 <script>
     import Plus from "../svg/Plus.svelte";
     let { buscar = $bindable(""),filterUpdate=()=>{},nuevo = ()=>{} } = $props();
+    let inputRef = $state(null);
     let botonRef = $state(null);
     // Se ejecuta automáticamente cuando el componente se monta
     // y botonRef ya está disponible en el DOM
@@ -8,6 +9,23 @@
         if (botonRef) {
             botonRef.focus();
         }
+    });
+    function handleBuscadorKeydown(event) {
+        if (inputRef) {
+            // Detectar Ctrl+E o Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === "f") {
+                event.preventDefault();
+                inputRef.focus();
+            }
+        }
+    }
+    // Agregar listener al montar
+    $effect(() => {
+        document.addEventListener('keydown', handleBuscadorKeydown);
+        
+        return () => {
+            document.removeEventListener('keydown', handleBuscadorKeydown);
+        };
     });
 </script>
 
@@ -70,6 +88,7 @@
                 `}
                     bind:value={buscar}
                     oninput={filterUpdate}
+                    bind:this={inputRef}
                 />
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
