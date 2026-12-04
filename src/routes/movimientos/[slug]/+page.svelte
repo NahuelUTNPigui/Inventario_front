@@ -252,15 +252,15 @@
     async function eliminar() {
         try {
             //por qué busco todos los detalle? Capaz lo mejor sea hacerlo en elonmount
-            let detalles = await pb
+            let detalleseli = await pb
                 .collection("detallemovimientos")
                 .getFullList({
                     expand: "lote",
                     filter: `movimiento='${id}'`,
                 });
             let dataeliminar = { eliminado: true };
-            for (let i = 0; i < detalles.length; i++) {
-                let fila = detalles[i];
+            for (let i = 0; i < detalleseli.length; i++) {
+                let fila = detalleseli[i];
                 await pb
                     .collection("detallemovimientos")
                     .update(fila.id, dataeliminar);
@@ -909,10 +909,30 @@
         let detas = recordsm
         return detas
     }
+    function getCadena(detas,idprimero){
+        let cadena = []
+        let idbuscar = idprimero
+        let idsiguiente = ""
+        let idx = -1
+        for(let i = 0;i<detas.length;i++){
+            let idx = detas.findIndex(d=>d.id==idbuscar)
+            let d = detas[idx]
+            if(d.siguiente !=""){
+                cadena.add(d.siguiente)
+                idbuscar = d.siguiente
+            }
+            else{
+                break
+            }
+        }
+        return cadena
+    }
     async function editarDetalle() {
         //console.log(fecha)
         //let detas = await getAllDetallesLoteFecha(iddetallelote,fecha)
         //console.log(detas)
+        //let cadena = getCadena(detas,iddetalle)
+        //console.log(cadena)
         //return 
         if (cantidadcambiada) {
             let antiingreso = ingreso == 0 ? 1 : -1;
