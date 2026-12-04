@@ -60,6 +60,7 @@
         remito: "",
         lote: "",
         cierre:"",
+        detallemovimiento:"",
         edit: false,
     };
     let detallelote = $state(defaultlote);
@@ -309,7 +310,8 @@
                         : "",
                 edit: false,
                 remito:c.remito,
-                lote:c.lote
+                lote:c.lote,
+                detallemovimiento:c.detallemovimiento
             };
             storageLote.save(detallelote);
             goto("/lotes/" + c.id);

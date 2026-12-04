@@ -38,6 +38,7 @@
         cierre: "",
         lote: "",
         remito: "",
+        detallemovimiento:"",
         edit: false,
     };
     let detallelote = $state(defaultlote);
@@ -65,7 +66,7 @@
     let ingreso = $state("");
     let cierre = $state("");
     let vencimientopasado = $derived(new Date(vencimiento) < new Date(ingreso));
-
+    let detallemovimiento = $state("")
     //Data viejo
 
     let cerradoviejo = $state(0);
@@ -150,6 +151,7 @@
     function closeEgreso() {
         egresoLote.close();
     }
+
     async function guardarIngreso() {
         if (fechamovimiento.length == 0) {
             Swal.fire("Error fecha", "Debe seleccionar una fecha", "error");
@@ -188,6 +190,13 @@
                 cantidad: cantidad + cantidadmov,
                 detallemovimiento: recorddetalle.id,
             };
+            if(detallemovimiento!=""){
+                let dataprevdetalle = {
+                    siguiente:recorddetalle.id
+                }
+                await pb.collection("detallemovimientos").update(detallemovimiento, dataprevdetalle);
+            }
+            detallemovimiento = recorddetalle.id
             let recordlote = await pb.collection("lotes").update(id, lotedata);
             closeIngreso();
             cantidad = cantidad + cantidadmov;
@@ -246,6 +255,15 @@
                 pendiente: pendiente + pendientemov,
                 detallemovimiento: recorddetalle.id,
             };
+            if(detallemovimiento!=""){
+                let dataprevdetalle = {
+                    siguiente:recorddetalle.id
+                }
+                await pb.collection("detallemovimientos").update(detallemovimiento, dataprevdetalle);
+            }
+            
+            detallemovimiento = recorddetalle.id
+            
             pendiente += pendientemov;
             let recordlote = await pb.collection("lotes").update(id, lotedata);
             closeEgreso();
@@ -292,6 +310,7 @@
                 vencimiento.length > 0 ? vencimiento.split(" ")[0] : "",
             ingreso: ingreso.length > 0 ? ingreso.split(" ")[0] : "",
             cierre: cierre.length > 0 ? cierre.split(" ")[0] : "",
+            detallemovimiento,
             edit,
         };
         storageLote.save(detallelote);
@@ -312,6 +331,7 @@
         cierre = detallelote.cierre;
         remito = detallelote.remito;
         lote = detallelote.lote;
+        detallemovimiento=detallelote.detallemovimiento
         edit = detallelote.edit;
         let slug = page.params.slug;
         if (slug == "0") {
@@ -330,7 +350,12 @@
 
         unidades = recordu;
 
-        clientes = recordc;
+        clientes = recordc.map((c) => ({ ...c }))
+            .sort((a, b) =>
+                a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
+                    ? -1
+                    : 1,
+            );
         cargado = true;
     }
     function volver() {

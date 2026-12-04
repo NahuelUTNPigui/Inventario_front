@@ -55,6 +55,7 @@
         cliente: "",
         remito: "",
         lote: "",
+        detallemovimiento:"",
         edit: false,
     };
     let detallelote = $state(defaultlote);
@@ -199,6 +200,7 @@
                         : "",
                 cierre:
                     c.fechacierre.length > 0 ? c.fechacierre.split(" ")[0] : "",
+                detallemovimiento:c.detallemovimiento,
                 edit: true,
             };
 
@@ -231,6 +233,7 @@
                         : "",
                 cierre:
                     c.fechacierre.length > 0 ? c.fechacierre.split(" ")[0] : "",
+                detallemovimiento:c.detallemovimiento,
                 edit: false,
             };
             storageLote.save(detallelote);

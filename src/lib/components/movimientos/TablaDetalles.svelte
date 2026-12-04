@@ -4,7 +4,7 @@
     let {
         detalles = $bindable([]),
         quitarDetalle = (id) => {},
-        openDetalle = (id) => {},
+        openDetalle = (deta) => {},
         unidades = [],
         productos = [],
         crearEgreso = (p_id) => {},
@@ -63,11 +63,11 @@
                         >
                             Eliminar
                         </button>
-
+                        <!--${l.expand.lote.detallemovimiento != l.id ? "hidden" : ""}-->
                         <button
                             onclick={() => openDetalle(l)}
                             class={`
-                                    ${l.expand.lote.detallemovimiento != l.id ? "hidden" : ""}
+                                    
                                     cursor-pointer
                                     text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300
                                 `}

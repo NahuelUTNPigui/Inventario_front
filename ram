@@ -1,7 +1,11 @@
 # Edición
+* En agregar movimientos en perfil de lote
+* En agregar movimiento cuando elijo el lote
 * La clave es crear una cadena de detalles. El detalle apunta al siguiente y como el lote apunta al últim. Una linked lista
 * Basicamente es: Cuando guardo un movimiento, le digo al último detalle , ahora apunta a este nuevo detalle y no apuntes al lote . Este detalle como es el último apunta solo al lote
 * Editar empuja a los movimientos
+* Busco los detalles de un lote y de una fecha. Busco la cadena desde detalle que edito o elimino
+* Agarro el detalle lo desingreso y
 
 
 # UNDO
@@ -9,6 +13,7 @@
 * Realizar un egreso ( es eliminarlo) 
 * Realizar un ingreso (es eliminar)
 * Funciona en la compu en local? y guardar los valores anteriores. Si pones undo, pisa una info con la otra
+* Ver y borrar las acciones tomadas
 
 
 # Controlar los ingresos
@@ -17,8 +22,13 @@
 * movimientos
 
 # Mejoras
+
+
+
 * Eliminar la lista de pendientes
 * Esta tardando mucho. Capaz guardar en un cache en local y que vaya preguntando por la ultima actualizacion
+
+* Cuando hago el hover sobre los ojos que me de informacion que no se ve. SI es el stock que sea codigo y cliente
 
 * Ingreso duplicado pero el segundo cero, capaz double clickear
 * Egresar y cerrar el movimiento 
@@ -71,7 +81,9 @@
 * quitar Input del crear egreso ?? 
 
 #  Listos
+
 * desengresar pendientes, deshacer acciones
+
 # # Eliminar movimientos
 * Los movimientos de ingreso tienen un atributo que dice primero, se va a borrar el lote
 
