@@ -319,7 +319,7 @@
     }
     async function getStock() {
         const recordsl = await pb.collection("lotes").getFullList({
-            filter: `active = true && producto.cliente = '${cliente}' && cerrado=0`,
+            filter: `active = true && cliente = '${cliente}' && cerrado=0 `,
             expand: "producto,unidad",
             sort: "-fechaingreso",
         });

@@ -255,6 +255,7 @@
     }
     //Falta Mover el puntero del detalle
     async function eliminar() {
+        let dataeliminar = {eliminado:true}
         try {
             
             for (let i = 0; i < detalles.length; i++) {
@@ -296,6 +297,7 @@
                 "success",
             );
         } catch (err) {
+            console.log(err)
             Swal.fire(
                 "Error eliminar",
                 `No se logró eliminar el movimiento`,
@@ -570,7 +572,7 @@
                     fecha,
                     conlote: true,
                     lote: idlote,
-                    remito,
+                    remito:remitoMov,
                     cliente: filastock.cliente,
                     nombrelote: filastock.lote,
                     devolucion: p_devolucion,
@@ -656,7 +658,7 @@
                         active: true,
                         lote: filalote,
                         cliente: fila.cliente,
-                        remito: remitoMov,
+                        remito: fila.remito,
                         primero: false,
                     };
                     if (fila.conlote) {
@@ -742,7 +744,7 @@
                         lote: fila.idfila,
                         cliente: fila.cliente,
                         historial: fila.cantidadlote,
-                        remito: remitoMov,
+                        remito: fila.remito,
                         pendiente: fila.pendiente, //este detalle debe ser
                     };
 
@@ -757,7 +759,7 @@
                             ingreso: 0,
                             codigo: "Devolucion - " + codigo,
                             precargado: false,
-                            remito: remitoMov,
+                            remito: "Devolucion - "+fila.remito,
                         };
                         let recordmov = await pb
                             .collection("movimientos")
@@ -772,7 +774,7 @@
                             lote: fila.idfila,
                             cliente: fila.cliente,
                             historial: fila.cantidadlote - fila.cantidad,
-                            remito: remitoMov,
+                            remito: "Devolucion - "+fila.remito,
                             pendiente: 0,
                         };
                         let recorddetalledev = await pb
@@ -839,6 +841,7 @@
     let cantidaddetallelote = $state(0);
     let pendientedetallelote = $state(0);
     let cantidaddetalle = $state(0);
+    let remitodetalle = $state(0);
     let pendientedetalle = $state(0);
     let cantidaddetalleviejo = $state(0);
     let pendientedetalleviejo = $state(0);
@@ -889,6 +892,7 @@
         siguientedetalle = p_detalle.siguiente;
         unidaddetalle = p_detalle.unidad;
         cantidaddetalle = p_detalle.cantidad;
+        remitodetalle = p_detalle.remito;
         pendientedetalle = p_detalle.pendiente;
         pendientedetalleviejo = p_detalle.pendiente;
         cantidaddetalleviejo = p_detalle.cantidad;
@@ -955,6 +959,7 @@
             //Esta bien
             let datadetalle = {
                 unidad: unidaddetalle,
+                remito:remitodetalle,
                 cantidad: cantidaddetalle,
                 pendiente: pendientedetalle,
             };
@@ -993,6 +998,7 @@
         } else {
             let data = {
                 unidad: unidaddetalle,
+                remito:remitodetalle
             };
             try {
                 await pb
@@ -1013,6 +1019,7 @@
                 );
             }
         }
+        await getDetalles()
     }
     async function confirmEgreso(p_id) {
         Swal.fire({
@@ -1268,6 +1275,28 @@
                         <option value={s.id}>{s.nombre}</option>
                     {/each}
                 </select>
+            </div>
+            <div class="mb-1 lg:mb-0 flex flex-col">
+                <label for="unidaddetalle" class="label mb-0 pb-0">
+                    <span
+                        class="
+                            label-text tracking-wide
+                            text-md uppercase
+                            font-semibold dark:text-gray-400
+                            text-gray-500
+                        "
+                    >
+                        Remito
+                    </span>
+                </label>
+                <label class="input-group">
+                    <input
+                        id="cantidaddetalle"
+                        type="text"
+                        class={`input input-bordered w-full ${estilos.bgdark}`}
+                        bind:value={remitodetalle}
+                    />
+                </label>
             </div>
             <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
                 <label for="cantidaddetalle" class="label mb-0 pb-0">

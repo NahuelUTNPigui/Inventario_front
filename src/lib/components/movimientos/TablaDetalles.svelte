@@ -41,6 +41,10 @@
                                 productos,
                             )}</span
                         >
+                        <span
+                            class="text-sm font-semibold text-green-600 dark:text-green-400"
+                            >Remito: {l.remito}</span
+                        >
                     </div>  
                     <div class="flex justify-between items-start mb-2">
                         <span

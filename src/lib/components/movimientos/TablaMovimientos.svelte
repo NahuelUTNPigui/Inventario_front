@@ -44,17 +44,21 @@
 
         for (let i = 0; i < rows.length; i++) {
             let fila = rows[i];
-            if (hashgrupos[fila.movimiento]) {
-                hashgrupos[fila.movimiento].detalles.push(fila);
+            let filahash = fila.remito.length>0?fila.remito:fila.movimiento
+            if (hashgrupos[filahash]) {
+                hashgrupos[filahash].detalles.push(fila);
             } else {
-                hashgrupos[fila.movimiento] = {
+                hashgrupos[filahash] = {
+                    filahash,
                     ...fila.expand.movimiento,
+                    remito:fila.remito,
                     detalles: [fila],
                 };
             }
         }
 
         Object.values(hashgrupos).forEach((valor) => resultado.push(valor));
+        resultado = resultado.sort((a,b)=>new Date(a.fecha)>new Date(b.fecha)?-1:1)
         return resultado;
     });
     let count = $derived(movimientosrows.length);
@@ -86,12 +90,12 @@
         </thead>
 
         <tbody>
-            {#each grupos as t (t.id)}
+            {#each grupos as t (t.filahash)}
                 <tr
                     class="cursor-pointer border-b border-slate-200 dark:border-slate-800
                            transition-colors hover:bg-slate-100 dark:hover:bg-slate-800/60
-                           {abiertos[t.id] ? 'bg-slate-100 dark:bg-slate-800/60' : ''}"
-                    onclick={() => toggle(t.id)}
+                           {abiertos[t.filahash] ? 'bg-slate-100 dark:bg-slate-800/60' : ''}"
+                    onclick={() => toggle(t.filahash)}
                     onkeydown={(e) => {
                         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                             e.preventDefault();
@@ -99,14 +103,14 @@
                         }
                     }}
                     tabindex="0"
-                    aria-expanded={!!abiertos[t.id]}
+                    aria-expanded={!!abiertos[t.filahash]}
                 >
                     <!-- Remito -->
                     <td class="px-4 py-2.5">
                         <div class="flex items-center gap-2">
                             <svg
                                 class="size-4 shrink-0 text-slate-400 transition-transform duration-200
-                                       {abiertos[t.id] ? 'rotate-90 text-red-500' : ''}"
+                                       {abiertos[t.filahash] ? 'rotate-90 text-red-500' : ''}"
                                 viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"
                             >
                                 <path fill-rule="evenodd" clip-rule="evenodd"
@@ -162,7 +166,8 @@
                     </td>
                 </tr>
 
-                {#if abiertos[t.id]}
+
+                {#if abiertos[t.filahash]}
                     <tr class="border-b border-slate-200 dark:border-slate-800">
                         <td colspan="4" class="p-0">
                             <div class="mx-4 my-3 ml-8 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700/60

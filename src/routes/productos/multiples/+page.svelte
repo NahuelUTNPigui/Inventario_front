@@ -8,7 +8,7 @@
     import { goto } from "$app/navigation";
     import Swal from "sweetalert2";
     import PocketBase from "pocketbase";
-    import { makecodigo } from "$lib/genericos/strings";
+    import { getNombreLista, makecodigo } from "$lib/genericos/strings";
     import estilos from "$lib/estilos";
     import Eye from "$lib/components/svg/Eye.svelte";
     import Trash from "$lib/components/svg/Trash.svelte";
@@ -78,6 +78,7 @@
             tempid: makecodigo("prod", 10),
             nombre,
             codigo,
+            cliente
         };
         nombre = "";
         codigo = makecodigo("prod");
@@ -94,6 +95,7 @@
             nombre = p.nombre;
             codigo = p.codigo;
             id = p.tempid;
+            cliente=p.cliente
         }
     }
     function editarProducto() {
@@ -104,6 +106,7 @@
                 ...p,
                 nombre,
                 codigo,
+                cliente
             };
             productos[p_idx] = p;
             inputRef.focus();
@@ -127,6 +130,7 @@
             };
         }
     }
+    
     async function guardarProductos() {
         await getAllProductosEgeo();
         guardando = true;
@@ -141,7 +145,7 @@
             let fila = productos[j];
             let data = {
                 nombre: fila.nombre,
-                cliente,
+                cliente:fila.cliente,
                 codigo: fila.codigo,
                 active: true,
             };
@@ -331,14 +335,25 @@
                             </div>
                         </th>
                         <th
-                            class={`
-                        ${estilos.tableth}   
-                    `}
+                                class={`
+                                    ${estilos.tableth}   
+                                `}
                         >
                             <div
                                 class="flex flex-row justify-between uppercase"
                             >
                                 Código
+                            </div>
+                        </th>
+                        <th
+                                class={`
+                                    ${estilos.tableth}   
+                                `}
+                        >
+                            <div
+                                class="flex flex-row justify-between uppercase"
+                            >
+                                Cliente
                             </div>
                         </th>
                         <th class="text-base mx-1 px-1 text-center uppercase">
@@ -354,6 +369,9 @@
                             </td>
                             <td class={`text-base mx-1 px-4 ${pyfila}`}>
                                 {`${t.codigo}`}
+                            </td>
+                            <td class={`text-base mx-1 px-4 ${pyfila}`}>
+                                {getNombreLista(t.cliente,clientes)}
                             </td>
                             <td
                                 class={`flex text-base  items-center justify-center gap-2 px-1 ${pyfila}`}
