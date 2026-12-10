@@ -63,7 +63,7 @@
     }
     async function getProductoByName() {
         let lista = await pb.collection("productos").getList(1,1,{
-            filter:`nombre='${nombre}'`
+            filter:`nombre='${nombre}' && active = true`
         })
         if(lista.totalItems >0){
             return lista.items[0]

@@ -29,11 +29,15 @@
 
         for (let i = 0; i < movimientosrows.length; i++) {
             let fila = movimientosrows[i];
+            let filahash = fila.remito.length>0?fila.remito:fila.movimiento
             if (hashgrupos[fila.movimiento]) {
                 hashgrupos[fila.movimiento].detalles.push(fila);
             } else {
                 hashgrupos[fila.movimiento] = {
+                    filahash,
+
                     ...fila.expand.movimiento,
+                    remit:fila.remito,
                     detalles: [fila],
                 };
             }
@@ -58,33 +62,33 @@
 <!-- Cards -->
 <!-- Cards Agrupadas -->
 <div class="flex flex-col gap-3">
-    {#each grupos as grupo}
+    {#each grupos as grupo (grupo.filahash)}
         <!-- Header del Grupo (Clickable) -->
         <div
             class="
                 rounded-xl border p-4 transition-all cursor-pointer select-none
                 border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900
                 hover:bg-gray-50 dark:hover:bg-slate-800/50
-                {abiertos[grupo.id]
+                {abiertos[grupo.filahash]
                 ? 'bg-gray-50 dark:bg-slate-800/50 shadow-sm'
                 : ''}
             "
-            onclick={() => toggle(grupo.id)}
+            onclick={() => toggle(grupo.filahash)}
             onkeydown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    toggle(grupo.id);
+                    toggle(grupo.filahash);
                 }
             }}
             tabindex="0"
-            aria-expanded={!!abiertos[grupo.id]}
+            aria-expanded={!!abiertos[grupo.filahash]}
         >
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3 flex-1 min-w-0">
                     <!-- Icono Flecha -->
                     <svg
                         class="size-5 shrink-0 text-slate-400 transition-transform duration-200
-                               {abiertos[grupo.id]
+                               {abiertos[grupo.filahash]
                             ? 'rotate-90 text-red-500'
                             : ''}"
                         viewBox="0 0 20 20"

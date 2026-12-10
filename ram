@@ -42,12 +42,15 @@
 ### Nuevo producto lote
 
 # Mejoras
+* Poner a cero el stock de los clientes de fabi
 * Hacer ingresos y egresos multiples
 * Corregir error de que no se elige el cliente para el movimiento
 * Hacer que un producto se pueda asociar a varios clientes
-* Hacer la ola de edicion y eliminacion 
+* Hacer la ola de edicion 
+* hacer ola de eliminacion 
 * Eliminar la lista de pendientes
 * Los undo deben ser globales? Como hago? Guardo la base de datos de los undo
+* En productos nuevo en focus de generico cuando apretas enter se cambia de valor
 * Mejorar la velocidad con cache de datos
 * Controles como comparacion y que se actualice solo
 * Alt + tecla para hacer focus en en inputs y tabs
