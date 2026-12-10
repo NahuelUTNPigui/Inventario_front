@@ -52,8 +52,8 @@
                     text-gray-500
                 "
             >
-                Codigo</span
-            >
+                Codigo
+            </span>
         </label>
         {#if edit}
             <label class="input-group">
@@ -84,8 +84,8 @@
                     text-gray-500
                 "
             >
-                Tipo movimiento</span
-            >
+                Tipo movimiento
+            </span>
         </label>
         <br />
         {#if edit}
@@ -112,8 +112,7 @@
             </label>
         {/if}
     </div>
-    
-    
+
     <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
         <label for="Fecha" class="label mb-0 pb-0">
             <span
@@ -125,8 +124,8 @@
                     
                 "
             >
-                Fecha</span
-            >
+                Fecha
+            </span>
         </label>
         {#if edit}
             <input
@@ -162,8 +161,8 @@
                     text-gray-500
                 "
             >
-                Remito</span
-            >
+                Remito
+            </span>
         </label>
         {#if edit}
             <label class="input-group">
@@ -194,8 +193,8 @@
                     text-gray-500
                 "
             >
-                Observacion</span
-            >
+                Observacion
+            </span>
         </label>
         {#if edit}
             <label class="input-group">
@@ -217,11 +216,17 @@
     </div>
     {#if add}
         <div>
-            <label
-                for="Cliente"
-                class="block uppercase font-medium text-gray-700 dark:text-gray-300 mb-2"
-            >
-                Cliente
+            <label for="Cliente" class="label mb-0 pb-0">
+                <span
+                    class="
+                    label-text tracking-wide
+                    text-md uppercase
+                    font-semibold dark:text-gray-400
+                    text-gray-500
+                "
+                >
+                    Cliente
+                </span>
             </label>
             <select
                 class="

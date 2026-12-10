@@ -1,0 +1,572 @@
+<script>
+    import Navbar from "$lib/components/Navbar.svelte";
+
+    import DetalleMultiple from "$lib/components/movimientos/DetalleMultiple.svelte";
+    import { page } from "$app/state";
+    import { createStorageProxy } from "$lib/genericos/localstorage";
+    import { onMount } from "svelte";
+    import { goto } from "$app/navigation";
+    import PocketBase from "pocketbase";
+    import TablaStock from "$lib/components/movimientos/TablaStock.svelte";
+    import {
+        makecodigo,
+        makeid,
+        makenumber,
+        randomString,
+    } from "$lib/genericos/strings";
+    import Swal from "sweetalert2";
+    import NuevoProducto from "$lib/components/NuevoProducto.svelte";
+    import estilos from "$lib/estilos";
+    import HeaderMultiple from "$lib/components/movimientos/HeaderMultiple.svelte";
+    import MovMultiple from "$lib/components/movimientos/MovMultiple.svelte";
+    import NuevoLoteMultiple from "$lib/components/movimientos/NuevoLoteMultiple.svelte";
+    import StockMultiple from "$lib/components/movimientos/StockMultiple.svelte";
+    import DetallesMultiples from "$lib/components/movimientos/DetallesMultiples.svelte";
+    import tipomovimiento from "$lib/genericos/tipomovimiento";
+    let ruta = import.meta.env.VITE_RUTA;
+    const pb = new PocketBase(ruta);
+    //Size
+    let innerWidth = $state(0);
+    let innerHeight = $state(0);
+    let esCelu = $derived(innerWidth <= 1250);
+    //TAb
+    let tab = $state("prod");
+    let opciones = [
+        //{ id: "grupo", nombre: "Grupos" },
+        { id: "prod", nombre: "Productos" },
+        { id: "lote", nombre: "Stock" },
+        { id: "movi", nombre: "Movimientos" },
+        { id: "stock", nombre: "Nuevo stock" },
+    ];
+    //listas
+    let clientes = $state([]);
+    let productos = $state([]);
+    let productosrows = $state([]);
+    let grupos = $state([]);
+    let unidades = $state([]);
+    let stock = $state([]);
+    let stocksnuevos = $state([]);
+    let stockrows = $state([]);
+    let movimientosrows = $state([]);
+    let devoluciones = $state([]);
+
+    //ids
+    let idlote = $state("");
+    let idproducto = $state("");
+    let idgrupo = $state("");
+    let cliente = $state("");
+    //codigos
+    let codigolote = $state("");
+    let codigoproducto = $state("");
+    let codigogrupo = $state("");
+    //nombres
+    let nombreproducto = $state("");
+    let nombregrupo = $state("");
+    //unidad
+    let unidad = $state("");
+    let unidadnombre = $state("");
+    //fecha vencimiento
+    let fechavencimiento = $state("");
+    //Cantidad lote
+    let cantidadlote = $state(0);
+    let pendientelote = $state(0);
+
+    let cantidadlotenegativa = $derived(cantidadlote < 0);
+    //lote individuaal
+    let producto = $state("");
+    let remito = $state("");
+    let lote = $state("");
+    let codigostock = $state("");
+    let selectedLote = $state("");
+    let siguiente = $state("");
+    //Feedback
+    let malverificadogrupo = $state(false);
+    let malverificadoproducto = $state(false);
+    let malverificadolote = $state(false);
+    let verificadogrupo = $state(false);
+    let verificadoproducto = $state(false);
+    let verificadolote = $state(false);
+    let procesando = $state(false);
+    //Data
+    let id = $state("");
+    let codigo = $state("");
+    let cerrarLotes = $state(false);
+    let observacion = $state("");
+    let fecha = $state("");
+    let oldfecha = $state("");
+    let ingreso = $state(0);
+    let oldingreso = $state(0);
+    let cargado = $state(false);
+    let remitoMov = $state("");
+    // movimiento
+    let movimientoregister = $state({});
+    //productos
+    //nuevo producto
+    let nombre = $state("");
+    let codigoprod = $state("");
+    function nuevoProducto() {
+        nombre = "";
+
+        codigoprod = makecodigo("prod");
+        movimientoMultipleProducto.showModal();
+    }
+    function cerrarProducto() {
+        nombre = "";
+
+        codigoprod = "";
+        movimientoMultipleProducto.close();
+    }
+    async function guardarProducto() {
+        if (nombre.length == "") {
+            return;
+        }
+        let data = {
+            active: true,
+            nombre,
+            cliente,
+            codigo: codigoprod,
+        };
+        try {
+            let recordc = await pb.collection("productos").create(data);
+            Swal.fire(
+                "Éxito guardar",
+                `Se logró registar el producto`,
+                "success",
+            );
+            await getProductos();
+            selectCliente();
+            cerrarProducto();
+        } catch (err) {
+            Swal.fire(
+                "Error guardar",
+                `No se logró registar el producto`,
+                "error",
+            );
+        }
+    }
+    let detalles = $state([]);
+    async function getProductos() {
+        productos = await pb.collection("productos").getFullList({
+            filter: `active = true`,
+        });
+    }
+    async function getStocks() {
+        let records = await pb.collection("lotes").getFullList({
+            expand: "producto",
+            filter: `active = true && cerrado = 0`,
+        });
+        stock = records.map((s) => ({ ...s, nuevo: false }));
+    }
+    async function getData() {
+        await getStocks();
+        unidades = await pb.collection("unidades").getFullList({
+            filter: `active = true`,
+        });
+        const recordsc = await pb
+            .collection("clientes")
+            .getFullList({ filter: "active = true" });
+        clientes = recordsc
+            .map((c) => ({ ...c }))
+            .sort((a, b) =>
+                a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
+                    ? -1
+                    : 1,
+            );
+        await getProductos();
+        detalles = [];
+        codigo = makecodigo("mov", 3, true);
+
+        cargado = true;
+    }
+    function selectCliente() {
+        productosrows = productos.filter((p) => p.cliente == cliente);
+        productosrows = productosrows.sort((a, b) =>
+            a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
+                ? -1
+                : 1,
+        );
+        stockrows = stock.filter((s) => s.cliente == cliente);
+    }
+    function onInputRemito() {
+        remito = remitoMov;
+    }
+    onMount(async () => {
+        await getData();
+    });
+    function esNuevoMovimiento() {
+        if (fecha != oldfecha || ingreso != oldingreso) {
+            return true;
+        }
+        return false;
+    }
+    //procesar lotes
+    function seleccionarProductoParaLote(p_cantidad) {
+        if (unidad == "") {
+            Swal.fire("Error producto", "Debe seleccionar una unidad", "error");
+            return;
+        }
+        if (p_cantidad < 0) {
+            Swal.fire(
+                "Cantidad negativa",
+                "La cantidad no puede ser negativa",
+                "error",
+            );
+            return;
+        }
+        if (producto != "") {
+            let idx_prod = productos.findIndex((g) => g.id == producto);
+            if (idx_prod != -1) {
+                let p = productos[idx_prod];
+                nombreproducto = p.nombre;
+                let idmove = "nuevo-" + makeid();
+                let iddeta = "nuevo-" + makeid();
+                let idlote = "nuevo-" + makeid();
+                let cantidadxgrupo = p_cantidad;
+                let codigo = makecodigo(nombreproducto, 3, true);
+                /*
+                let fila = {
+                    idfila,
+                    nombre: nombreproducto,
+                    codigo,
+                    cantidad: cantidadxgrupo,
+                    cantidadlote: 0,
+                    producto: p.id,
+                    unidad,
+                    unidadnombre,
+                    fechavencimiento:
+                        fechavencimiento.length > 0
+                            ? fechavencimiento + " 03:00:00"
+                            : "",
+                    fecha,
+                    conlote: false,
+                    lote,
+                    remito,
+                    cliente,
+                    nombrelote: lote,
+                    devolucion: 0,
+                    siguiente: "",
+                };
+                */
+                if (esNuevoMovimiento()) {
+                    let filamovimiento = {
+                        id: idmove,
+                        fecha,
+                        observacion,
+                        cliente: "",
+                        ingreso,
+                        codigo,
+                        remito,
+                        nuevo: true,
+                    };
+                    oldfecha = fecha;
+                    oldingreso = ingreso;
+                    movimientoregister = { ...filamovimiento };
+                }
+                let filastock = {
+                    id: idlote,
+                    fechavencimiento:
+                        fechavencimiento.length > 0
+                            ? fechavencimiento + " 03:00:00"
+                            : "",
+                    fechaingreso: fecha + " 03:00:00",
+                    unidad,
+                    producto,
+                    codigo: codigolote,
+                    cantidad:p_cantidad,
+                    cerrado: 0,
+                    destinatario: "",
+                    remito,
+                    lote,
+                    cliente,
+                    nombredestinatario: "",
+                    fechacierre: "",
+                    detallemovimiento: "",
+                    pendiente: 0,
+                    nuevo: true,
+                    expand:{
+                        producto:{
+                            id:producto,
+                            codigo:p.codigo,
+                            nombre:nombreproducto
+                        },
+                        unidad:{
+                            id:unidad,
+                            nombre:unidadnombre
+                        }
+                    }
+                };
+                let filadetalle = {
+                    id: iddeta,
+                    movimiento: movimientoregister.id,
+                    cantidad: p_cantidad,
+                    unidad,
+                    producto,
+
+                    lote: idlote,
+                    cliente,
+                    historial: 0,
+                    remito: "",
+                    pendiente: 0,
+                    primero: true,
+                    siguiente: "",
+                    pendienteViejo: 0,
+                    expand: {
+                        movimiento: { ...movimientoregister },
+                        lote: { ...filastock },
+                        producto: {
+                            id: producto,
+                            nombre: nombreproducto,
+                        },
+                    },
+                };
+
+                movimientosrows.push(filadetalle);
+                stock.push(filastock);
+                stocksnuevos.push(filastock)
+                stockrows = stock.filter((s) => s.cliente == cliente);
+            }
+        }
+    }
+    function seleccionarLoteMovimiento(
+        p_cantidad,
+        p_pendiente = 0,
+        p_devolucion = 0,
+    ) {
+        if (p_cantidad < 0) {
+            Swal.fire(
+                "Cantidad negativa",
+                "La cantidad no puede ser negativa",
+                "error",
+            );
+            return;
+        }
+        if (selectedLote != "") {
+            let idx_lote = stock.findIndex((s) => s.id == selectedLote);
+
+            if (idx_lote != -1) {
+                let filastock = stock[idx_lote];
+                let cantidadxgrupo = p_cantidad;
+                let pendientedetalle = p_pendiente;
+                siguiente = filastock.detallemovimiento;
+                let p = productos.find((pro) => pro.id == filastock.producto);
+                if (!p) {
+                    return;
+                }
+                nombreproducto = p.nombre;
+                unidad = filastock.unidad;
+                cantidadlote = filastock.cantidad;
+                pendientelote = filastock.pendiente;
+                idlote = filastock.id;
+                idproducto = p.producto;
+                fechavencimiento = filastock.fechavencimiento;
+                let idx_unidad = unidades.findIndex((u) => (u.id = unidad));
+
+                if (idx_unidad != -1) {
+                    unidadnombre = unidades[idx_unidad].nombre;
+                }
+                let factoringreso = ingreso == 0 ? 1 : -1;
+                filastock.cantidad += factoringreso * p_cantidad + p_devolucion;
+                filastock.pendiente += p_pendiente;
+
+                let codigo = makecodigo(nombreproducto, 3, true);
+                let idmove = "nuevo-" + makeid();
+                let iddeta = "nuevo-" + makeid();
+                let iddev = "nuevo-" + makeid();
+                if (esNuevoMovimiento()) {
+                    let filamovimiento = {
+                        id: idmove,
+                        fecha: fecha + " 03:00:00",
+                        observacion: "",
+                        cliente: "",
+                        ingreso,
+                        codigo,
+                        remito,
+                        nuevo: true,
+                    };
+                    oldfecha = fecha;
+                    oldingreso = ingreso;
+                    movimientoregister = { ...filamovimiento };
+                }
+                let filadetalle = {
+                    id: iddeta,
+                    movimiento: movimientoregister.id,
+                    cantidad: p_cantidad,
+                    unidad,
+                    producto,
+
+                    lote: idlote,
+                    cliente,
+                    historial: cantidadlote,
+                    remito: "",
+                    pendiente: p_pendiente,
+                    primero: false,
+                    siguiente: filastock.detallemovimiento,
+                    pendienteViejo: 0,
+                    expand: {
+                        movimiento: { ...movimientoregister },
+                        lote: { ...filastock },
+                        producto: {
+                            id: producto,
+                            nombre: nombreproducto,
+                        },
+                    },
+
+                };
+                movimientosrows.push(filadetalle);
+                if (p_devolucion > 0) {
+                    let filamovimientodev = {
+                        id: idmove + "devolucion",
+                        fecha: fecha + " 03:00:00",
+                        observacion: "",
+                        cliente: "",
+                        ingreso: 0,
+                        codigo: "devolucion - " + codigo,
+                        remito: remito + " - devolucion",
+                        nuevo: true,
+                    };
+                    let filadevolucion = {
+                        id: iddeta,
+                        movimiento: movimientoregister.id,
+                        cantidad: p_devolucion,
+                        unidad,
+                        producto,
+
+                        lote: idlote,
+                        cliente,
+                        historial: cantidadlote - p_cantidad,
+                        remito: "",
+                        pendiente: 0,
+                        primero: false,
+                        siguiente: iddeta,
+                        pendienteViejo: 0,
+                        expand: {
+                            movimiento: { ...filamovimientodev },
+                            lote: { ...filastock },
+                            producto: {
+                                id: producto,
+                                nombre: nombreproducto,
+                            },
+                        },
+                    };
+                    movimientosrows.push(filadevolucion);
+                }
+            }
+        }
+    }
+    function quitarLote(p_id) {}
+    function quitarMovimiento(m_id) {}
+    function quitarDetalle(d_id) {}
+    async function procesar() {}
+    //tab
+    function changeTab(p_tab) {
+        tab = p_tab;
+    }
+</script>
+
+<svelte:window bind:innerWidth bind:innerHeight />
+<Navbar>
+    {#if cargado}
+        <DetalleMultiple {cliente} {nuevoProducto}>
+            <HeaderMultiple
+                {clientes}
+                bind:cliente
+                bind:fecha
+                {selectCliente}
+            />
+            <MovMultiple
+                bind:remito={remitoMov}
+                bind:observacion
+                bind:ingreso
+                {onInputRemito}
+            />
+            <div
+                class="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700 pb-1"
+            >
+                {#each opciones as option}
+                    <button
+                        onclick={() => changeTab(option.id)}
+                        class="hover:cursor-pointer px-4 py-2 text-sm font-medium rounded-t-lg transition-all duration-200 whitespace-nowrap
+                                {tab === option.id
+                            ? 'bg-transparent  text-red-900 dark:text-red-400  border-t-2 border-e-2 border-s-2 border-red-900 dark:border-red-400 shadow-sm'
+                            : 'text-gray-900 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'}"
+                    >
+                        {option.nombre}
+                    </button>
+                {/each}
+            </div>
+            <div>
+                {#if tab == "prod"}
+                    <div class="flex flex-col gap-1 py-1">
+                        <NuevoLoteMultiple
+                            {clientes}
+                            bind:producto
+                            {productosrows}
+                            agregarLote={seleccionarProductoParaLote}
+                            {unidades}
+                            bind:idunidad={unidad}
+                            bind:nombreunidad={unidadnombre}
+                            bind:fechavencimiento
+                            bind:lote
+                            bind:remito
+                            ingreso={fecha}
+                        />
+                    </div>
+                {:else if tab == "movi"}
+                    <div class="flex flex-col gap-1 py-1">
+                        <DetallesMultiples
+                            {movimientosrows}
+                            openDelModal={quitarMovimiento}
+                            openDetalleDelModal={quitarDetalle}
+                        />
+                    </div>
+                {:else if tab == "stock"}
+                <div class="flex flex-col gap-1 py-1">
+                    <TablaStock 
+                        lotesrows={stocksnuevos}
+                    />
+                </div>
+                {:else}
+                    <div class="flex flex-col gap-1 py-1">
+                        <StockMultiple
+                            {ingreso}
+                            {stockrows}
+                            {productosrows}
+                            bind:selectedLote
+                            agregarLote={seleccionarLoteMovimiento}
+                        />
+                    </div>
+                {/if}
+            </div>
+        </DetalleMultiple>
+    {:else}
+        <span class="loading loading-spinner loading-xl"></span>
+    {/if}
+</Navbar>
+<dialog id="movimientoMultipleProducto" class="modal">
+    <div class="modal-box">
+        <h3 class="text-lg font-bold">Nuevo producto</h3>
+        <NuevoProducto
+            bind:nombre
+            bind:codigo={codigoprod}
+            {cliente}
+            {clientes}
+        />
+
+        <div class="modal-action">
+            <form method="dialog">
+                <button
+                    class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
+                    onclick={cerrarProducto}
+                >
+                    Cerrar
+                </button>
+                <button
+                    onclick={guardarProducto}
+                    class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
+                >
+                    Guardar
+                </button>
+            </form>
+        </div>
+    </div>
+</dialog>

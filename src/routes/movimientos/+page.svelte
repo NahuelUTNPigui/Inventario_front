@@ -34,6 +34,7 @@
     let fechadesde = $state("");
     let fechahasta = $state("");
 
+    
     let movimientos = $state([]);
     let movimientosrows = $state([]);
     //storage
@@ -80,6 +81,7 @@
         storageFiltro.save(detalleFiltos);
         filterUpdate();
     }
+    
     function filterUpdate() {
         detalleFiltos.cliente = cliente;
         detalleFiltos.tipo = tipo;
@@ -115,8 +117,9 @@
             );
         }
         if (cliente != "") {
+
             movimientosrows = movimientosrows.filter(
-                (l) => l.expand.producto.cliente == cliente,
+                (l) => l.cliente == cliente,
             );
         }
         if (tipo != "todos") {
@@ -128,6 +131,10 @@
     function openNew() {
         storageMovimiento.save(defaultmovimiento);
         goto("/movimientos/0");
+    }
+    function openMultiple() {
+        
+        goto("/movimientos/multiple");
     }
     function openEgresoModal(d_id) {
         let d_idx = movimientos.findIndex((u) => u.id == d_id);
@@ -231,7 +238,7 @@
     }
     async function getData() {
         const recordsm = await pb.collection("detallemovimientos").getFullList({
-            expand: "movimiento,producto,lote",
+            expand: "movimiento,producto,lote,cliente",
             filter: `movimiento.active = true && eliminado=false`,
             sort: "-movimiento.fecha",
         });
@@ -244,6 +251,7 @@
         const recordsc = await pb.collection("clientes").getFullList({
             filter: "active = true",
             sort: "nombre",
+            
         });
 
         clientes = [{ id: "", nombre: "Todos" }].concat(
@@ -389,6 +397,7 @@
             bind:buscar
             {filterUpdate}
             nuevo={openNew}
+            {openMultiple}
             {limpiarFiltros}
             bind:fechadesde
             bind:fechahasta

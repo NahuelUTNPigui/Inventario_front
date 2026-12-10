@@ -92,8 +92,8 @@
                                 t.expand
                                     ? t.expand.cliente
                                         ? t.expand.cliente.nombre
-                                        : ""
-                                    : ""
+                                        : "Generico"
+                                    : "Generico"
                             }`}
                         </td>
                     {/if}

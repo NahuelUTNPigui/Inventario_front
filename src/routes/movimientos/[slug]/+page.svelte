@@ -127,6 +127,7 @@
     //nuevo producto
     let nombre = $state("");
     let codigoprod = $state("");
+    let generico = $state(false);
     function nuevoProducto() {
         nombre = "";
 
@@ -148,6 +149,7 @@
             nombre,
             cliente,
             codigo: codigoprod,
+            generico,
         };
         try {
             let recordc = await pb.collection("productos").create(data);
@@ -214,13 +216,16 @@
             .collection("clientes")
             .getFullList({ filter: "active = true" });
 
-        clientes = recordsc
-            .map((c) => ({ ...c }))
-            .sort((a, b) =>
-                a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
-                    ? -1
-                    : 1,
-            );
+        //clientes = [{ id: "gen", nombre: "Generico" }].concat(
+        clientes = [].concat(
+            recordsc
+                .map((c) => ({ ...c }))
+                .sort((a, b) =>
+                    a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
+                        ? -1
+                        : 1,
+                ),
+        );
         await getProductos();
         if (slug == "0") {
             add = true;
@@ -251,16 +256,9 @@
     //Falta Mover el puntero del detalle
     async function eliminar() {
         try {
-            //por qué busco todos los detalle? Capaz lo mejor sea hacerlo en elonmount
-            let detalleseli = await pb
-                .collection("detallemovimientos")
-                .getFullList({
-                    expand: "lote",
-                    filter: `movimiento='${id}'`,
-                });
-            let dataeliminar = { eliminado: true };
-            for (let i = 0; i < detalleseli.length; i++) {
-                let fila = detalleseli[i];
+            
+            for (let i = 0; i < detalles.length; i++) {
+                let fila = detalles[i];
                 await pb
                     .collection("detallemovimientos")
                     .update(fila.id, dataeliminar);
@@ -432,6 +430,10 @@
             Swal.fire("Error producto", "Debe seleccionar una unidad", "error");
             return;
         }
+        if (cliente == "") {
+            Swal.fire("Error cliente", "Debe seleccionar un cliente", "error");
+            return;
+        }
         if (p_cantidad < 0) {
             Swal.fire(
                 "Cantidad negativa",
@@ -476,7 +478,9 @@
     }
 
     function selectCliente() {
-        productosrows = productos.filter((p) => p.cliente == cliente);
+        productosrows = productos.filter(
+            (p) => p.cliente == cliente || p.generico,
+        );
         productosrows = productosrows.sort((a, b) =>
             a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
                 ? -1
@@ -566,8 +570,8 @@
                     fecha,
                     conlote: true,
                     lote: idlote,
-                    remito: filastock.remito,
-                    cliente,
+                    remito,
+                    cliente: filastock.cliente,
                     nombrelote: filastock.lote,
                     devolucion: p_devolucion,
                     siguiente,
@@ -739,15 +743,13 @@
                         cliente: fila.cliente,
                         historial: fila.cantidadlote,
                         remito: remitoMov,
-                        pendiente: fila.pendiente,//este detalle debe ser
+                        pendiente: fila.pendiente, //este detalle debe ser
                     };
-                    
 
-                    
-                    let condevolucion = false
+                    let condevolucion = false;
                     //Inicio devolucion
                     if (fila.devolucion > 0.001) {
-                        condevolucion = true
+                        condevolucion = true;
                         let movimientodevolucion = {
                             active: true,
                             fecha: fecha + " 03:00:00",
@@ -776,9 +778,8 @@
                         let recorddetalledev = await pb
                             .collection("detallemovimientos")
                             .create(detalledevolucion);
-                        detalle.siguiente = recorddetalledev.id
-                        lotedata.detallemovimiento = recorddetalledev.id
-                        
+                        detalle.siguiente = recorddetalledev.id;
+                        lotedata.detallemovimiento = recorddetalledev.id;
                     }
                     //fin devolucion
                     let recorddetalle = await pb
@@ -793,14 +794,14 @@
                             .collection("detallemovimientos")
                             .update(fila.siguiente, dataprev);
                     }
-                    if(!condevolucion){
-                        lotedata.detallemovimiento = recorddetalle.id
+                    if (!condevolucion) {
+                        lotedata.detallemovimiento = recorddetalle.id;
                     }
                     let recordlote = await pb
                         .collection("lotes")
                         .update(fila.idfila, lotedata);
                 }
-                
+
                 await getStocks();
                 stockrows = stock.filter((s) => s.cliente == cliente);
                 detalles = [];
@@ -834,7 +835,7 @@
     let desingreso = $derived(ingreso == 1 ? 0 : 1);
     let unidaddetalle = $state("");
     let productodetalle = $state("");
-    let siguientedetalle = $state("")
+    let siguientedetalle = $state("");
     let cantidaddetallelote = $state(0);
     let pendientedetallelote = $state(0);
     let cantidaddetalle = $state(0);
@@ -885,7 +886,7 @@
 
     function openEdicionDetalle(p_detalle) {
         iddetalle = p_detalle.id;
-        siguientedetalle = p_detalle.siguiente
+        siguientedetalle = p_detalle.siguiente;
         unidaddetalle = p_detalle.unidad;
         cantidaddetalle = p_detalle.cantidad;
         pendientedetalle = p_detalle.pendiente;
@@ -898,44 +899,50 @@
         detallemov.showModal();
     }
     // la fecha es del tipo aaaa-MM-dd
-    async function getAllDetallesLoteFecha(idlote,fecha){
+    async function getAllDetallesLoteFecha(idlote, fecha) {
         //let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`
-        let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`
+        let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`;
         const recordsm = await pb.collection("detallemovimientos").getFullList({
             expand: "movimiento",
             filter: filtro,
-            
+            sort: "created",
         });
-        let detas = recordsm
-        return detas
+        let detas = recordsm;
+        return detas;
     }
-    function getCadena(detas,idprimero){
-        let cadena = []
-        let idbuscar = idprimero
-        let idsiguiente = ""
-        let idx = -1
-        for(let i = 0;i<detas.length;i++){
-            let idx = detas.findIndex(d=>d.id==idbuscar)
-            let d = detas[idx]
-            if(d.siguiente !=""){
-                cadena.add(d.siguiente)
-                idbuscar = d.siguiente
-            }
-            else{
-                break
+    async function getAllDetallesLote(idlote, fecha) {
+        let filtro = `movimiento.active = true && lote='${idlote}'`;
+        const recordsm = await pb.collection("detallemovimientos").getFullList({
+            expand: "movimiento",
+            filter: filtro,
+            sort: "created",
+        });
+        let detas = recordsm;
+        return detas;
+    }
+    function getCadena(detas, idprimero) {
+        let cadena = [];
+        let idbuscar = idprimero;
+        let idsiguiente = "";
+        let idx = detas.findIndex((d) => d.id == idprimero);
+
+        if (idx != -1) {
+            for (let i = idx + 1; i < detas.length; i++) {
+                let fila = detas[i];
+                cadena.push(fila);
             }
         }
-        return cadena
+
+        return cadena;
     }
     async function editarDetalle() {
-        //console.log(fecha)
-        //let detas = await getAllDetallesLoteFecha(iddetallelote,fecha)
-        //console.log(detas)
-        //let cadena = getCadena(detas,iddetalle)
-        //console.log(cadena)
-        //return 
+        let detas = await getAllDetallesLoteFecha(iddetallelote, fecha);
+
+        let cadena = getCadena(detas, iddetalle);
+
         if (cantidadcambiada) {
             let antiingreso = ingreso == 0 ? 1 : -1;
+
             //Esto esta bien
             let datastock = {
                 cantidad:
@@ -953,32 +960,28 @@
             };
 
             try {
-                let lote = await pb.collection("lotes").getOne(iddetallelote);
-
-                if (lote) {
-                    //Es decir este es el ultimo movimiento
-                    if (lote.detallemovimiento == iddetalle) {
-                        await pb
-                            .collection("detallemovimientos")
-                            .update(iddetalle, datadetalle);
-                        await pb
-                            .collection("lotes")
-                            .update(iddetallelote, datastock);
-                        await getDetalles();
-                        Swal.fire(
-                            "Éxito edición",
-                            "Se logró editar el detalle",
-                            "success",
-                        );
-                    } else {
-                        Swal.fire(
-                            "Error edición",
-                            "Solo se puede editar la cantidad del último movimiento",
-                            "error",
-                        );
-                        return;
-                    }
+                await pb
+                    .collection("detallemovimientos")
+                    .update(iddetalle, datadetalle);
+                await pb.collection("lotes").update(iddetallelote, datastock);
+                for (let i = 0; i < cadena.length; i++) {
+                    let fila = cadena[i];
+                    let datahistorial = {
+                        historial:
+                            fila.historial -
+                            antiingreso *
+                                (cantidaddetalleviejo - cantidaddetalle),
+                    };
+                    await pb
+                        .collection("detallemovimientos")
+                        .update(fila.id, datahistorial);
                 }
+                await getDetalles();
+                Swal.fire(
+                    "Éxito edición",
+                    "Se logró editar el detalle",
+                    "success",
+                );
             } catch (err) {
                 console.error(err);
                 Swal.fire(
@@ -1197,6 +1200,7 @@
         <NuevoProducto
             bind:nombre
             bind:codigo={codigoprod}
+            bind:generico
             {cliente}
             {clientes}
         />

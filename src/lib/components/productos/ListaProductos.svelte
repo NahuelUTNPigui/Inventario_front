@@ -90,7 +90,7 @@
                         <p
                             class="text-gray-900 dark:text-gray-100 font-medium truncate"
                         >
-                            {t.expand?.cliente?.nombre || "-"}
+                            {t.expand?.cliente?.nombre || "Generico"}
                         </p>
                     </div>
                 {/if}

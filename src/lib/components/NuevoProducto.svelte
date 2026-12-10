@@ -5,6 +5,7 @@
     let {
         nombre = $bindable(""),
         codigo = $bindable(""),
+        generico = $bindable(false),
         cliente ="",
         clientes= []
     } = $props()
@@ -15,11 +16,11 @@
         <label for="nombre" class="label mb-0 pb-0">
             <span
                 class="
-                            label-text tracking-wide
-                            text-md uppercase
-                            font-semibold dark:text-gray-400
-                            text-gray-500
-                        "
+                    label-text tracking-wide
+                    text-md uppercase
+                    font-semibold dark:text-gray-400
+                    text-gray-500
+                "
             >
                 Nombre</span
             >
@@ -75,4 +76,17 @@
             {getNombreLista(cliente, clientes)}
         </label>
     </div>
+    <div class="hidden mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+            <div class="mb-1 lg:mb-0 col-span-1 lg:col-span-2">
+                <label class="label">
+                    <input
+                        type="checkbox"
+                        bind:checked={generico}
+                        class="checkbox"
+                        
+                    />
+                    Generico
+                </label>
+            </div>
+        </div>
 </div>

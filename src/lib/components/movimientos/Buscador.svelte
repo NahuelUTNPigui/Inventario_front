@@ -18,6 +18,7 @@
         filterUpdate = () => {},
         limpiarFiltros = () => {},
         nuevo = () => {},
+        openMultiple = () => {},
         connuevo = true,
     } = $props();
     let openFilter = $state(false);
@@ -152,6 +153,19 @@
                     >
                         <Plus size="size-4" />
                         Nuevo
+                    </button>
+                    <button
+                        class={`
+                        hover:cursor-pointer
+                        border rounded-full px-3 py-1 text-md flex items-center gap-1
+                        bg-white  border-gray-300  hover:bg-gray-300 dark:bg-transparent 
+                        dark:hover:bg-gray-600 dark:border-gray-600 dark:text-white
+                    `}
+                        onclick={openMultiple}
+                        
+                    >
+                        <Plus size="size-4" />
+                        Múltiples
                     </button>
                     <button
                         class={`

@@ -32,6 +32,7 @@
         codigo: "",
         cliente: "",
         edit: false,
+        generico: false,
     };
     let detalleproducto = $state(defaultproducto);
     let storageProducto = createStorageProxy(
@@ -39,7 +40,7 @@
         defaultproducto,
     );
     let defaultFiltros = {
-        cliente: ""
+        cliente: "",
     };
     let detalleFiltos = $state(defaultFiltros);
     let storageFiltro = createStorageProxy("productosFiltros", defaultFiltros);
@@ -48,7 +49,7 @@
         storageProducto.save(defaultproducto);
         goto("/productos/0");
     }
-    function openNewMultiples(){
+    function openNewMultiples() {
         goto("/productos/multiples");
     }
     function openEditModal(p_id) {
@@ -61,6 +62,7 @@
                 codigo: c.codigo,
                 cliente: c.cliente,
                 edit: true,
+                generico: c.generico,
             };
             storageProducto.save(detalleproducto);
             goto("/productos/" + c.id);
@@ -76,6 +78,7 @@
                 codigo: c.codigo,
                 cliente: c.cliente,
                 edit: false,
+                generico: c.generico,
             };
             storageProducto.save(detalleproducto);
             goto("/productos/" + c.id);
@@ -125,13 +128,12 @@
         buscar = "";
         buscarcodigo = "";
         cliente = "";
-        detalleFiltos = storageFiltro
+        detalleFiltos = storageFiltro;
         storageFiltro.save(detalleFiltos);
         filterUpdate();
-
     }
     function filterUpdate() {
-        detalleFiltos.cliente = cliente
+        detalleFiltos.cliente = cliente;
         storageFiltro.save(detalleFiltos);
         productosrows = productos;
         if (buscar != "") {
@@ -142,7 +144,13 @@
             );
         }
         if (cliente != "") {
-            productosrows = productosrows.filter((t) => t.cliente == cliente);
+            if (cliente == "gen") {
+                productosrows = productosrows.filter((t) => t.generico);
+            } else {
+                productosrows = productosrows.filter(
+                    (t) => t.cliente == cliente,
+                );
+            }
         }
         if (buscarcodigo != "") {
             productosrows = productosrows.filter((t) =>
@@ -188,7 +196,7 @@
                 ? -1
                 : 1,
         );
-        clientes = [{ id: "", nombre: "Todos" }].concat(
+        clientes = [{ id: "", nombre: "Todos" },{ id: "gen", nombre: "Generico" }].concat(
             clientes.map((c) => ({ ...c })),
         );
         cargadoListas = true;
@@ -215,15 +223,14 @@
             {clientes}
             data={productosrows}
         />
-        
+
         <div class={`container mx-auto py-1 px-4 max-w-7xl w-full `}>
             <div
                 class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1 my-2"
             >
-            <FilterPill etiqueta="Cliente:" valor={nombrecliente} />
+                <FilterPill etiqueta="Cliente:" valor={nombrecliente} />
             </div>
         </div>
-        
     {:else}
         <Cargando />
     {/if}

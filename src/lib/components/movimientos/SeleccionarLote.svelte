@@ -1,5 +1,5 @@
 <script>
-    import tipomovimiento from "$lib/genericos/tipomovimiento";
+    
     import InputNoScroll from "../InputNoScroll.svelte";
     let {
         ingreso = 0,

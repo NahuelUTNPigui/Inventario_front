@@ -21,6 +21,7 @@
         codigo: "",
         cliente: "",
         edit: false,
+        generico: false,
     };
     let detalleproducto = $state(defaultproducto);
     let storageProducto = createStorageProxy(
@@ -33,6 +34,7 @@
     let nombre = $state("");
     let codigo = $state("");
     let cliente = $state("");
+    let generico = $state(false)
     let edit = $state(false);
     let add = $state(false);
     let cargado = $state(false);
@@ -43,6 +45,7 @@
         codigo = detalleproducto.codigo;
         cliente = detalleproducto.cliente;
         edit = detalleproducto.edit;
+        generico = detalleproducto.generico;
         let slug = page.params.slug;
         if (slug == "0") {
             add = true;
@@ -79,7 +82,7 @@
             Swal.fire("Error nombre","Debe escribir un nombre","error")
             return
         }
-        if(cliente.length == 0){
+        if(cliente.length == 0 && !generico){
             Swal.fire("Error cliente","Debe seleccionar un cliente","error")
             return
         }
@@ -98,6 +101,7 @@
                 cliente,
                 codigo,
                 active: true,
+                generico
             };
             try {
                 let recordc = await pb.collection("productos").create(data);
@@ -192,6 +196,7 @@
                 bind:cliente
                 bind:codigo
                 bind:edit
+                bind:generico
                 {add}
                 {id}
                 {volver}

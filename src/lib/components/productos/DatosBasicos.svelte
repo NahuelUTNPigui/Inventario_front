@@ -9,6 +9,7 @@
         cliente = $bindable(""),
         codigo = $bindable(""),
         edit = $bindable(false),
+        generico = $bindable(false),
         id = "",
         add = false,
         guardar = async () => {},
@@ -28,10 +29,12 @@
     let nombreViejo = $state("");
     let codigoViejo = $state("");
     let clienteViejo = $state("");
+    let genericoViejo = $state("");
     function setEditar(){
         nombreViejo = nombre;
         codigoViejo = codigo;
         clienteViejo = cliente;
+        genericoViejo = generico
 
         
     }
@@ -43,6 +46,7 @@
         nombre = nombreViejo;
         codigo = codigoViejo;
         cliente = clienteViejo;
+        generico = genericoViejo
         edit = false;
     }
     onMount(()=>{
@@ -150,6 +154,19 @@
             </label>
         {/if}
     </div>
+    <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+            <div class="mb-1 lg:mb-0 col-span-1 lg:col-span-2">
+                <label class="label">
+                    <input
+                        type="checkbox"
+                        bind:checked={generico}
+                        class="checkbox"
+                        
+                    />
+                    Generico
+                </label>
+            </div>
+        </div>
 </div>
 {#if edit}
     <div class="mt-6 flex space-x-3 justify-end border-t border-gray-300 dark:border-gray-800">
