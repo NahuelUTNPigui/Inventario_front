@@ -466,8 +466,11 @@
 <svelte:window bind:innerWidth bind:innerHeight />
 <Navbar>
     {#if cargado}
+
         <DetalleMultiple {cliente} {nuevoProducto}>
+            <span>En construccion ...</span>
             <HeaderMultiple
+
                 {clientes}
                 bind:cliente
                 bind:fecha
