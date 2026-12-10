@@ -38,6 +38,7 @@ const config = {
 				"/historial",
 				"/lotes/1",
 				"/movimientos",
+				"/movimientos/multiple",
 				"/movimientos/1",
 				"/productos",
 				"/productos/multiples",
