@@ -10,8 +10,8 @@
         agregarLote = (p_cantidad, p_pendiente, p_devolucion) => {},
     } = $props();
     let prodSelected = $state("");
-    let cantidad = $state("");
-    let pendiente = $state("");
+    let cantidad = $state(0);
+    let pendiente = $state(0);
     let devolucion = $state(0);
     function agregar() {
         agregarLote(cantidad, pendiente, devolucion);
@@ -79,7 +79,7 @@
         >
             <option value="">Todos</option>
             {#each productosrows as s}
-                <option value={s.id}>{s.nuevo?"(Nuevo) ":""}{s.codigo} - {s.nombre}</option>
+                <option value={s.id}>{s.codigo} - {s.nombre}</option>
             {/each}
         </select>
     </div>
@@ -103,6 +103,7 @@
         >
             {#each stockFilter as s}
                 <option value={s.id}>
+                    {s.nuevo?"(Nuevo) ":""}
                     {s.expand?.producto.nombre}
                     {s.lote.length > 0 ? " - " + s.lote : ""}
                     {s.remito.length > 0 ? " - " + s.remito : ""}

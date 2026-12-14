@@ -321,10 +321,10 @@
         </div>
         <div
             class={`
-            md:hidden
-            w-full grid grid-cols-1
-            mx-auto py-3 px-4 max-w-7xl
-        `}
+                md:hidden
+                w-full grid grid-cols-1
+                mx-auto py-3 px-4 max-w-7xl
+            `}
         >
             <Lista {historialrows} />
         </div>

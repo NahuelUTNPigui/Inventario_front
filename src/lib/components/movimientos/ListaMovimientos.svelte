@@ -29,7 +29,7 @@
 
         for (let i = 0; i < movimientosrows.length; i++) {
             let fila = movimientosrows[i];
-            let filahash = fila.remito.length>0?fila.remito:fila.movimiento
+            let filahash = fila.remito.length>0?fila.remito:fila.movimiento+new Date(fila.fecha).toLocaleDateString()
             if (hashgrupos[fila.movimiento]) {
                 hashgrupos[fila.movimiento].detalles.push(fila);
             } else {
