@@ -272,7 +272,7 @@
                     unidad,
                     producto,
                     codigo: codigolote,
-                    cantidad:p_cantidad,
+                    cantidad: p_cantidad,
                     cerrado: 0,
                     destinatario: "",
                     remito,
@@ -283,17 +283,17 @@
                     detallemovimiento: "",
                     pendiente: 0,
                     nuevo: true,
-                    expand:{
-                        producto:{
-                            id:producto,
-                            codigo:p.codigo,
-                            nombre:nombreproducto
+                    expand: {
+                        producto: {
+                            id: producto,
+                            codigo: p.codigo,
+                            nombre: nombreproducto,
                         },
-                        unidad:{
-                            id:unidad,
-                            nombre:unidadnombre
-                        }
-                    }
+                        unidad: {
+                            id: unidad,
+                            nombre: unidadnombre,
+                        },
+                    },
                 };
                 let filadetalle = {
                     id: iddeta,
@@ -322,7 +322,7 @@
 
                 movimientosrows.push(filadetalle);
                 stock.push(filastock);
-                stocksnuevos.push(filastock)
+                stocksnuevos.push(filastock);
                 stockrows = stock.filter((s) => s.cliente == cliente);
             }
         }
@@ -410,7 +410,6 @@
                             nombre: nombreproducto,
                         },
                     },
-
                 };
                 movimientosrows.push(filadetalle);
                 if (p_devolucion > 0) {
@@ -461,20 +460,43 @@
     function changeTab(p_tab) {
         tab = p_tab;
     }
+    // Listener de alt
+    let isAltOn = $state(false);
+    
+    function onKeyDown(e) {
+        // Detectar Alt
+        if (e.key === "Alt") {
+            event.preventDefault();
+            isAltOn = true;
+            
+            return;
+        }
+        
+    }
+    function onKeyUp(e) {
+        if (e.key === "Alt") {
+            isAltOn = false;
+        }
+    }
+
+    // Si la ventana pierde el foco con Alt apretado (ej: Alt+Tab), se resetea
+    function onBlur() {
+        isAltOn = false;
+    }
 </script>
 
-<svelte:window bind:innerWidth bind:innerHeight />
+
+<svelte:window bind:innerWidth bind:innerHeight onkeydown={onKeyDown} onkeyup={onKeyUp} onblur={onBlur} />
 <Navbar>
     {#if cargado}
-
         <DetalleMultiple {cliente} {nuevoProducto}>
             <span>En construccion ...</span>
             <HeaderMultiple
-
                 {clientes}
                 bind:cliente
                 bind:fecha
                 {selectCliente}
+                {isAltOn}
             />
             <MovMultiple
                 bind:remito={remitoMov}
@@ -523,11 +545,9 @@
                         />
                     </div>
                 {:else if tab == "stock"}
-                <div class="flex flex-col gap-1 py-1">
-                    <TablaStock 
-                        lotesrows={stocksnuevos}
-                    />
-                </div>
+                    <div class="flex flex-col gap-1 py-1">
+                        <TablaStock lotesrows={stocksnuevos} />
+                    </div>
                 {:else}
                     <div class="flex flex-col gap-1 py-1">
                         <StockMultiple

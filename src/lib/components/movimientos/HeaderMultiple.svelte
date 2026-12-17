@@ -6,6 +6,7 @@
         cliente = $bindable(""),
         clientes = [],
         selectCliente = () => {},
+        isAltOn=false
     } = $props();
     let inputRef = $state(null);
 
@@ -15,8 +16,25 @@
             inputRef.focus();
         }
     });
-</script>
 
+    //atajos
+    // Mapa de atajos: letra -> función que hace focus
+    const atajos = {
+        f: () => console.log("f"),
+        c: () => console.log("c"),
+    };
+    function onKeyDown(e) {
+        
+        if (e.altKey) {
+            const accion = atajos[e.key.toLowerCase()];
+            if (accion) {
+                e.preventDefault();
+                accion();
+            }
+        }
+    }
+</script>
+<svelte:window onkeydown={onKeyDown} />
 <div class="grid grid-cols-2 gap-1 lg:gap-6 mx-1 mb-2">
     <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
         <label for="Fecha" class="label mb-0 pb-0">
@@ -29,7 +47,11 @@
                     
                 "
             >
-                Fecha
+                <span
+                    class={isAltOn
+                        ? "underline text-blue-500 dark:text-blue-400 font-bold"
+                        : ""}>F</span
+                >echa
             </span>
         </label>
         <input
@@ -59,7 +81,11 @@
                     
                 "
             >
-                Cliente
+                <span
+                    class={isAltOn
+                        ? "underline text-blue-500 dark:text-blue-400 font-bold"
+                        : ""}>C</span
+                >liente
             </span>
         </label>
         <select
