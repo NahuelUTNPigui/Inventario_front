@@ -38,13 +38,15 @@
             paginaActual * pageSize,
         ),
     );
+    $effect(()=>console.log(rows))
+    
     let grupos = $derived.by(() => {
         let hashgrupos = {};
         let resultado = [];
 
         for (let i = 0; i < rows.length; i++) {
             let fila = rows[i];
-            let filahash = fila.remito.length>0?fila.remito:fila.movimiento
+            let filahash = fila.remito.length>0?fila.remito:fila.movimiento+fila.movimiento
             if (hashgrupos[filahash]) {
                 hashgrupos[filahash].detalles.push(fila);
             } else {
@@ -59,6 +61,7 @@
 
         Object.values(hashgrupos).forEach((valor) => resultado.push(valor));
         resultado = resultado.sort((a,b)=>new Date(a.fecha)>new Date(b.fecha)?-1:1)
+        //console.log(resultado)
         return resultado;
     });
     let count = $derived(movimientosrows.length);

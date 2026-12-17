@@ -436,6 +436,7 @@
                         remito: "",
                         pendiente: 0,
                         primero: false,
+                        devolucion:true,
                         siguiente: iddeta,
                         pendienteViejo: 0,
                         expand: {
@@ -452,10 +453,16 @@
             }
         }
     }
+    //Deberia quitar los movimientos asociados pero me parece raro
     function quitarLote(p_id) {}
+    //Deberia quitar los detalles asociados
     function quitarMovimiento(m_id) {}
+    //Si es primero debería quitar el lote asociado si el detalle es primero
+    // Si es el último detalle del movimiento quitar el movimiento
     function quitarDetalle(d_id) {}
-    async function procesar() {}
+    async function procesar() {
+
+    }
     //tab
     function changeTab(p_tab) {
         tab = p_tab;

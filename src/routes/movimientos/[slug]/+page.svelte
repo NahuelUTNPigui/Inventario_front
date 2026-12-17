@@ -760,6 +760,7 @@
                             codigo: "Devolucion - " + codigo,
                             precargado: false,
                             remito: "Devolucion - "+fila.remito,
+                            devolucion:true
                         };
                         let recordmov = await pb
                             .collection("movimientos")
