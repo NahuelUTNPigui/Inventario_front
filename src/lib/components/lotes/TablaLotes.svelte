@@ -7,6 +7,7 @@
     import Plus from "../svg/Plus.svelte";
     import { getNombreLista, maxString, shorterWord } from "$lib/genericos/strings";
     import estadoslote from "$lib/genericos/estadoslote";
+    import { onMount } from "svelte";
     let {
         lotesrows = [],
         selecthash = {},
@@ -16,6 +17,7 @@
         clickTodos = () => {},
         clickFila = (id) => {},
         enFila = (id) => {},
+        movpendientes={},
         todos = $bindable(false),
         pageSize = $bindable(15),
     } = $props();
@@ -36,6 +38,13 @@
 
     let totalPaginas = $derived(Math.ceil(count / pageSize));
     let pyfila = "py-1";
+    //Toggle
+    let abiertos = $state({});
+
+    function toggle(id) {
+        abiertos[id] = !abiertos[id];
+    }
+    onMount(() => (abiertos = {}));
 </script>
 
 <div class="max-h-[600px] overflow-y-auto custom-scrollbar">

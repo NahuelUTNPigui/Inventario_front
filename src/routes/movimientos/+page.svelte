@@ -244,6 +244,7 @@
         });
 
         movimientos = recordsm.map((c) => ({ ...c }));
+        
         cargado = true;
     }
     async function getListas() {
@@ -456,15 +457,8 @@
             mx-auto py-3 px-4 max-w-7xl
         `}
         >
-            <ListaMovimientos
-                {movimientosrows}
-                {openDelModal}
-                {openViewModal}
-                {openEditModal}
-                {openEgresoModal}
-                {confirmUndo}
-                {listaUndo}
-            />
+
+            <!--<ListaMovimientos {movimientosrows} {openDelModal} {openViewModal} {openEditModal} {openEgresoModal} {confirmUndo} {listaUndo}/>-->
         </div>
     {:else}
         <Cargando />

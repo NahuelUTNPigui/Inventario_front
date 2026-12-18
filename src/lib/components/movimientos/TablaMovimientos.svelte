@@ -61,7 +61,7 @@
 
         Object.values(hashgrupos).forEach((valor) => resultado.push(valor));
         resultado = resultado.sort((a,b)=>new Date(a.fecha)>new Date(b.fecha)?-1:1)
-        //console.log(resultado)
+        
         return resultado;
     });
     let count = $derived(movimientosrows.length);

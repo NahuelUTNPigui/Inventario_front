@@ -325,8 +325,9 @@
                         let pendientelote = lote.pendiente;
                         let nuevacantidad =
                             cantidadlote + antiingreso * cantidaddetalle;
+                        //creo que es al reves
                         let nuevopendiente =
-                            pendientelote + antiingreso * pendientedetalle;
+                            pendientelote - antiingreso * pendientedetalle;
                         let loteupdate = {
                             detallemovimiento: "",
                             cantidad: nuevacantidad,
@@ -423,7 +424,9 @@
         tab = p_tab;
     }
 
+    //deberia restablecer el stock de los lotes
     function quitarLote(p_id) {
+        
         detalles = detalles.filter((d) => d.idfila != p_id);
     }
 

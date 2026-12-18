@@ -163,6 +163,7 @@
 >
     <button
         onclick={agregar}
+        disabled={producto=="" || cantidad == "" || cantidad <= 0}
         class="
                 cursor-pointer w-full
                 dark:bg-red-900 dark:hover:bg-red-800

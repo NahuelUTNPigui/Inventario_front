@@ -103,7 +103,7 @@
         >
             {#each stockFilter as s}
                 <option value={s.id}>
-                    {s.nuevo?"(Nuevo) ":""}
+                    {s.nuevo ? "(Nuevo) " : ""}
                     {s.expand?.producto.nombre}
                     {s.lote.length > 0 ? " - " + s.lote : ""}
                     {s.remito.length > 0 ? " - " + s.remito : ""}
@@ -111,32 +111,6 @@
             {/each}
         </select>
     </div>
-    {#if selectedLote != ""}
-        <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
-            <label
-                for="Producto"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-            >
-                Stock actual: {cantidadActual}
-            </label>
-            <label
-                for="Producto"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-            >
-                Pendiente actual: {pendienteActual}
-            </label>
-        </div>
-    {/if}
-    {#if nombreLote != ""}
-        <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
-            <label
-                for="Producto"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-            >
-                Lote: {nombreLote}
-            </label>
-        </div>
-    {/if}
     <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
         <label
             for="cantidadingreso"
@@ -196,6 +170,34 @@
             {/if}
         </div>
     {/if}
+    {#if selectedLote != ""}
+        <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+            <label
+                for="Producto"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
+                Stock actual: {cantidadActual}
+            </label>
+            <label
+                for="Producto"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
+                Pendiente actual: {pendienteActual}
+            </label>
+        </div>
+    {/if}
+    {#if nombreLote != ""}
+        <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+            <label
+                for="Producto"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
+                Lote: {nombreLote}
+            </label>
+        </div>
+    {/if}
+
+    
 </div>
 <div class="mt-6 flex space-x-3 border-t border-gray-300 dark:border-gray-800">
     <button

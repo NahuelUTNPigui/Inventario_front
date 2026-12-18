@@ -51,7 +51,7 @@
                 <th class={estilos.tableth}>
                     <div class="uppercase">Tipo</div>
                 </th>
-                <th class="text-base px-1 text-center uppercase">Acciones</th>
+                
             </tr>
         </thead>
 
@@ -132,22 +132,6 @@
                                 ></span> Egreso
                             </span>
                         {/if}
-                    </td>
-
-                    <!-- Acciones -->
-                    <td class="px-1 py-2.5">
-                        <div class="flex items-center justify-center gap-2">
-                            <button
-                                title="Quitar movimiento"
-                                class="hover:cursor-pointer rounded-md p-1 transition hover:bg-slate-200 dark:hover:bg-slate-700"
-                                onclick={(e) => {
-                                    e.stopPropagation();
-                                    openDelModal(t.id);
-                                }}
-                            >
-                                <Trash size="size-5" />
-                            </button>
-                        </div>
                     </td>
                 </tr>
 

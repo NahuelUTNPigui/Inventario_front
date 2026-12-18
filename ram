@@ -13,6 +13,16 @@
 ### Tabla de detalles de movimientos
 * Fecha, cliente, producto, cantidad/pendiente, eliminar,
 
+## Mecanismo
+0) Creo los hash tables de lotes y detalles
+1) Junto todos los detalles en sus movimientos.
+2) En cada movimiento
+3) En cada detalle
+4) Me fijo si el lote es nuevo o no
+5) Si es nuevo el lote
+6) Si es nuevo el lote y no esta creado. Lo creo y lo agrego a la tabla de lotes
+7) Si es nuevo el lote y esta creado. Le pido el id a la tabla
+8) Le agrego el siguiente al lote
 
 
 # Edición
@@ -42,9 +52,13 @@
 ### Nuevo producto lote
 
 # Mejoras
+* Algún mensaje de que se agrego el detalle
+* Ahora agrupo los detalles en remitos, cómo hago cuando quiero eliminar todos los detalles de un movimientos. 
+* Hacer una lista desplegable de los pendientes en la lista de stock tanto inicio como lotes
+* Fijarse lo de tener multiples pendientes. Para mi el truco de la ola re va
 * Poner a cero el stock de los clientes de fabi
 * Hacer ingresos y egresos multiples
-* Corregir error de que no se elige el cliente para el movimiento
+* Corregir error de que no se elige el cliente para el producto
 * Hacer que un producto se pueda asociar a varios clientes
 * Hacer la ola de edicion 
 * hacer ola de eliminacion 
@@ -214,3 +228,28 @@
 3) Creo los bloques de lotes
 4) Tomar en cuenta la fecha de cierre
 5) Los muestro
+
+# movimientodetalle 
+let fila = {
+    idfila,
+    nombre: nombreproducto,
+    codigo,
+    cantidad: cantidadxgrupo,
+    cantidadlote: 0,
+    producto: p.id,
+    unidad,
+    unidadnombre,
+    fechavencimiento:
+        fechavencimiento.length > 0
+            ? fechavencimiento + " 03:00:00"
+            : "",
+    fecha,
+    conlote: false,
+    lote,
+    remito,
+    cliente,
+    nombrelote: lote,
+    devolucion: 0,
+    siguiente: "",
+};
+

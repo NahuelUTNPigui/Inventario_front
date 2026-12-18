@@ -29,7 +29,7 @@
 
         for (let i = 0; i < movimientosrows.length; i++) {
             let fila = movimientosrows[i];
-            let filahash = fila.remito.length>0?fila.remito:fila.movimiento+new Date(fila.fecha).toLocaleDateString()
+            let filahash = fila.remito.length>0?fila.remito:fila.movimiento+fila.movimiento
             if (hashgrupos[fila.movimiento]) {
                 hashgrupos[fila.movimiento].detalles.push(fila);
             } else {
@@ -144,7 +144,7 @@
         </div>
 
         <!-- Detalles Desplegables -->
-        {#if abiertos[grupo.id]}
+        {#if abiertos[grupo.filahash]}
             <div class="ml-2 mr-2 -mt-2 mb-2 space-y-2 animate-fadeIn">
                 {#each grupo.detalles as t}
                     <div
@@ -171,7 +171,7 @@
                                         Lote: <span
                                             class="rounded bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 font-mono"
                                         >
-                                            {t.expand.lote.codigo}
+                                            {d.expand.lote.codigo}
                                         </span>
                                     </p>
                                 {/if}

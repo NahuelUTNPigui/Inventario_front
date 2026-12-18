@@ -40,6 +40,7 @@
     let clientes = $state([]);
     let lotes = $state([]);
     let lotesrows = $state();
+    let movpendientes = $state({})
     //storage
     let defaultlote = {
         id: "",
@@ -389,7 +390,27 @@
         ordenVencimiento = false;
         filterUpdate();
     }
+    async function getPendientes() {
+        const recordsm = await pb.collection("detallemovimientos").getFullList({
+            expand: "movimiento,producto",
+            filter: `movimiento.active = true && eliminado=false && pendiente > 0 && movimiento.ingreso = 1`,
+            sort: "-movimiento.fecha",
+        });
+        movpendientes = {}
+        for(let i = 0;i<recordsm.length;i++){
+            let fila = recordsm[i]
+            if(movpendientes[fila.lote]){
+                movpendientes[fila.lote].detalles.push(fila)
+            }
+            else{
+                movpendientes[fila.lote]={
+                    detalles:[fila]
+                }
+            }
+        }
+    }
     async function getData() {
+        await getPendientes()
         const recordsl = await pb.collection("lotes").getFullList({
             filter: `active = true`,
             expand: "producto,unidad",
@@ -397,7 +418,9 @@
         });
 
         lotes = recordsl.map((c) => ({ ...c }));
+        
         cargado = true;
+
     }
     async function getListas() {
         clientes = [];

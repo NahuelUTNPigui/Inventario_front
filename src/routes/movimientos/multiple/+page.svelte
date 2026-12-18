@@ -223,30 +223,7 @@
                 let idlote = "nuevo-" + makeid();
                 let cantidadxgrupo = p_cantidad;
                 let codigo = makecodigo(nombreproducto, 3, true);
-                /*
-                let fila = {
-                    idfila,
-                    nombre: nombreproducto,
-                    codigo,
-                    cantidad: cantidadxgrupo,
-                    cantidadlote: 0,
-                    producto: p.id,
-                    unidad,
-                    unidadnombre,
-                    fechavencimiento:
-                        fechavencimiento.length > 0
-                            ? fechavencimiento + " 03:00:00"
-                            : "",
-                    fecha,
-                    conlote: false,
-                    lote,
-                    remito,
-                    cliente,
-                    nombrelote: lote,
-                    devolucion: 0,
-                    siguiente: "",
-                };
-                */
+
                 if (esNuevoMovimiento()) {
                     let filamovimiento = {
                         id: idmove,
@@ -280,7 +257,7 @@
                     cliente,
                     nombredestinatario: "",
                     fechacierre: "",
-                    detallemovimiento: "",
+                    detallemovimiento: iddeta,
                     pendiente: 0,
                     nuevo: true,
                     expand: {
@@ -310,6 +287,7 @@
                     primero: true,
                     siguiente: "",
                     pendienteViejo: 0,
+                    ingreso,
                     expand: {
                         movimiento: { ...movimientoregister },
                         lote: { ...filastock },
@@ -365,8 +343,9 @@
                     unidadnombre = unidades[idx_unidad].nombre;
                 }
                 let factoringreso = ingreso == 0 ? 1 : -1;
-                filastock.cantidad += factoringreso * p_cantidad + p_devolucion;
-                filastock.pendiente += p_pendiente;
+                stock[idx_lote].cantidad +=
+                    factoringreso * p_cantidad + p_devolucion;
+                stock[idx_lote].pendiente += p_pendiente;
 
                 let codigo = makecodigo(nombreproducto, 3, true);
                 let idmove = "nuevo-" + makeid();
@@ -375,7 +354,7 @@
                 if (esNuevoMovimiento()) {
                     let filamovimiento = {
                         id: idmove,
-                        fecha: fecha + " 03:00:00",
+                        fecha: fecha,
                         observacion: "",
                         cliente: "",
                         ingreso,
@@ -402,6 +381,7 @@
                     primero: false,
                     siguiente: filastock.detallemovimiento,
                     pendienteViejo: 0,
+                    ingreso,
                     expand: {
                         movimiento: { ...movimientoregister },
                         lote: { ...filastock },
@@ -415,7 +395,7 @@
                 if (p_devolucion > 0) {
                     let filamovimientodev = {
                         id: idmove + "devolucion",
-                        fecha: fecha + " 03:00:00",
+                        fecha,
                         observacion: "",
                         cliente: "",
                         ingreso: 0,
@@ -424,8 +404,8 @@
                         nuevo: true,
                     };
                     let filadevolucion = {
-                        id: iddeta,
-                        movimiento: movimientoregister.id,
+                        id: iddeta + "devolucion",
+                        movimiento: idmove + "devolucion",
                         cantidad: p_devolucion,
                         unidad,
                         producto,
@@ -436,7 +416,7 @@
                         remito: "",
                         pendiente: 0,
                         primero: false,
-                        devolucion:true,
+                        devolucion: true,
                         siguiente: iddeta,
                         pendienteViejo: 0,
                         expand: {
@@ -450,18 +430,259 @@
                     };
                     movimientosrows.push(filadevolucion);
                 }
+
+                stockrows = stock.filter((s) => s.cliente == cliente);
+                let idx_lote_nuevo = stocksnuevos.findIndex(
+                    (s) => s.id == selectedLote,
+                );
+                if (idx_lote_nuevo != -1) {
+                    stocksnuevos[idx_lote_nuevo].cantidad +=
+                        factoringreso * p_cantidad + p_devolucion;
+                    stocksnuevos[idx_lote_nuevo].pendiente += p_pendiente;
+                }
             }
         }
     }
     //Deberia quitar los movimientos asociados pero me parece raro
-    function quitarLote(p_id) {}
-    //Deberia quitar los detalles asociados
-    function quitarMovimiento(m_id) {}
-    //Si es primero debería quitar el lote asociado si el detalle es primero
-    // Si es el último detalle del movimiento quitar el movimiento
-    function quitarDetalle(d_id) {}
-    async function procesar() {
+    function quitarLote(p_id) {
+        let idx_lote = stocksnuevos.findIndex((s) => s.id == p_id);
+        if (idx_lote != -1) {
+            movimientosrows = movimientosrows.filter((m) => m.lote == p_id);
+            stocksnuevos = stocksnuevos.filter((s) => s.id == p_id);
+            stock = stock.filter((s) => s.id == p_id);
+            stockrows = stock.filter((s) => s.cliente == cliente);
+        }
+    }
 
+    //Si es primero debería quitar el lote asociado si el detalle es primero
+    // Si es el último detalle del lote quitar el lote
+    function quitarDetalle(d_id) {
+        let idx_deta = movimientosrows.findIndex((d) => d.id == d_id);
+        if (idx_deta != -1) {
+            let deta = movimientosrows[idx_deta];
+            movimientosrows = movimientosrows.filter((d) => d.id != d_id);
+            let detas_stock = movimientosrows.filter(
+                (d) => d.lote == deta.lote,
+            );
+
+            if (detas_stock.length == 0) {
+                //limpiar stock
+                stocksnuevos = stocksnuevos.filter((s) => s.id != deta.lote);
+                stock = stock.filter((s) => s.id == deta.lote);
+                stockrows = stock.filter((s) => s.cliente == cliente);
+            } else {
+                let idx_deta_lote = stock.findIndex((s) => s.id == deta.lote);
+                let stock_afectado = stock[idx_deta_lote];
+                let ingreso_deta = deta.ingreso;
+                let antiingreso = ingreso_deta == 0 ? -1 : 1;
+                let cantidadstock_afectado = stock_afectado.cantidad;
+                let pendientestock_afectado = stock_afectado.pendiente;
+                let nuevacantidad =
+                    cantidadstock_afectado + antiingreso * deta.cantidad;
+                let nuevopendiente =
+                    pendientestock_afectado - antiingreso * deta.pendiente;
+                stock[idx_deta_lote].cantidad = nuevacantidad;
+                stock[idx_deta_lote].pendiente = nuevopendiente;
+                let idx_deta_nuevolote = stocksnuevos.findIndex(
+                    (s) => s.id == deta.lote,
+                );
+                if (idx_deta_nuevolote != -1) {
+                    stocksnuevos[idx_deta_nuevolote].cantidad = nuevacantidad;
+                    stocksnuevos[idx_deta_nuevolote].pendiente = nuevopendiente;
+                }
+                stockrows = stock.filter((s) => s.cliente == cliente);
+            }
+        }
+    }
+    async function procesar() {
+        //Diccionario de ids
+        let tablalotes = {};
+        let tabladetalles = {};
+        let tablamovimientos = {};
+
+        //movimientos =
+        for (let i = 0; i < movimientosrows.length; i++) {
+            let fila = movimientosrows[i];
+            if (tablamovimientos[fila.movimiento]) {
+                tablamovimientos[fila.movimiento].detalles.push(fila);
+            } else {
+                tablamovimientos[fila.movimiento] = {
+                    movimiento: {
+                        ...fila.expand.movimiento,
+                    },
+
+                    detalles: [fila],
+                };
+            }
+        }
+        let movimientos = [];
+        Object.values(tablamovimientos).forEach((mov) => movimientos.push(mov));
+
+        let errores = [];
+        let pb_movs = []
+        let pb_detas = []
+        let pb_lotes = []
+        for (let i = 0; i < movimientos.length; i++) {
+            let fila = movimientos[i];
+            let filamov = fila.movimiento;
+
+            let datamov = {
+                active: true,
+                fecha: filamov.fecha + " 03:00:00",
+                observacion: filamov.observacion,
+                ingreso: filamov.ingreso,
+                codigo: filamov.codigo,
+                precargado: false,
+                remito: filamov.remito,
+            };
+            try {
+                //let recordmov = await pb
+                //    .collection("movimientos")
+                //    .create(datamov);
+                let recordmov = {
+                    id: "inventado_" + i,
+                    ...datamov,
+                };
+                pb_movs.push(recordmov)
+                for (let j = 0; j < fila.detalles.length; j++) {
+                    let filadeta = fila.detalles[j];
+                    let idlote = filadeta.lote;
+                    let nuevoid = filadeta.lote;
+                    let siguiente = "";
+                    let primero = false;
+
+                    let nuevolote = idlote.includes("nuevo");
+                    if (nuevolote) {
+                        if (tablalotes[filadeta.lote]) {
+                            idlote = tablalotes[filadeta.lote].idlote;
+                            siguiente = tablalotes[filadeta.lote].siguiente;
+                        } else {
+                            primero = true;
+                            let idx_nuevo = stocksnuevos.findIndex(
+                                (l) => l.id == idlote,
+                            );
+                            if (idx_nuevo != -1) {
+                                let lotenuevo = stocksnuevos[idx_nuevo];
+                                let pidx = productos.findIndex(
+                                    (p) => p.id == lotenuevo.producto,
+                                );
+                                let fecha_hoy = new Date();
+                                let dia = fecha_hoy.getDate();
+                                let mes = fecha_hoy.getMonth() + 1;
+                                let año = fecha_hoy.getFullYear();
+                                let datecodigo =
+                                    dia + "_" + mes + "_" + año + "-";
+                                let codigolote = `${productos[pidx].codigo} ${lotenuevo.lote.length > 0 ? " - " + lotenuevo.lote : ""}${lotenuevo.remito.length > 0 ? " - " + lotenuevo.remito : ""} ${datecodigo + " - " + makenumber(4)}`;
+                                let lotedata = {
+                                    cantidad: lotenuevo.cantidad,
+                                    producto: lotenuevo.producto,
+                                    unidad: lotenuevo.unidad,
+                                    codigo: codigolote,
+                                    active: true,
+                                    fechaingreso: filamov.fecha + " 03:00:00",
+                                    fechavencimiento:
+                                        lotenuevo.fechavencimiento,
+                                    remito: lotenuevo.remito,
+                                    lote: lotenuevo.lote,
+                                    cliente: lotenuevo.cliente,
+                                };
+                                //let recordlote = await pb
+                                //    .collection("lotes")
+                                //    .create(lotedata);
+                                let recordlote = {
+                                    id: "inventado_" + i + j,
+                                    ...lotedata,
+                                };
+                                pb_lotes.push(recordlote)
+                                idlote = recordlote.id;
+                                tablalotes[filadeta.lote] = {
+                                    idlote,
+                                    siguiente: "",
+                                };
+                            }
+                        }
+                    } else {
+                        if (tablalotes[idlote]) {
+                            siguiente = tablalotes[idlote].siguiente;
+                        } else {
+                            tablalotes[idlote] = {
+                                idlote,
+                                siguiente: "",
+                            };
+                        }
+                    }
+
+                    let datadetalle = {
+                        movimiento: recordmov.id,
+                        cantidad: filadeta.cantidad,
+                        producto: filadeta.producto,
+                        unidad: filadeta.unidad,
+                        active: true,
+                        lote: idlote,
+                        cliente: filadeta.cliente,
+                        remito: filadeta.remito,
+                        historial: filadeta.historial,
+                        primero,
+                        siguiente,
+                    };
+                    //let recorddetalle = await pb
+                    //    .collection("detallemovimientos")
+                    //    .create(detalle);
+                    let recorddetalle = {
+                        id: "inventado_" + i + j,
+                        ...datadetalle,
+                    };
+                    pb_detas.push(recorddetalle)
+                    console.log(tablalotes);
+                    console.log(idlote);
+                    console.log(nuevoid);
+                    if (nuevolote) {
+                        console.log("es nuevi")
+                        tablalotes[nuevoid].siguiente = recorddetalle.id;
+                    } else {
+                        tablalotes[idlote].siguiente = recorddetalle.id;
+                    }
+
+                    let datalotedetalle = {
+                        detallemovimiento: recorddetalle.id,
+                    };
+                    if (!nuevolote) {
+                        datalotedetalle.cantidad =
+                            fila.cantidadlote + fila.cantidad;
+                    }
+                    ///await pb
+                    ///    .collection("lotes")
+                    ///    .update(idlote, datalotedetalle);
+                }
+            } catch (err) {
+                console.error(err);
+                errores.push(filamov.remito);
+            }
+        }
+        //console.log(movimientosrows);
+        //console.log(stocksnuevos);
+        //console.log(stock);
+        console.log(pb_lotes)
+        console.log(pb_movs)
+        console.log(pb_detas)
+        
+        
+        if (errores.length > 0) {
+            Swal.fire(
+                "Error movimientos",
+                "No todos los movimientos se guardaron",
+                "error",
+            );
+        } else {
+            
+            movimientosrows = [];
+            stocksnuevos = [];
+            Swal.fire(
+                "Exito movimientos",
+                "Todos los movimientos se guardaron",
+                "success",
+            );
+        }
     }
     //tab
     function changeTab(p_tab) {
@@ -469,16 +690,15 @@
     }
     // Listener de alt
     let isAltOn = $state(false);
-    
+
     function onKeyDown(e) {
         // Detectar Alt
         if (e.key === "Alt") {
             event.preventDefault();
             isAltOn = true;
-            
+
             return;
         }
-        
     }
     function onKeyUp(e) {
         if (e.key === "Alt") {
@@ -492,8 +712,13 @@
     }
 </script>
 
-
-<svelte:window bind:innerWidth bind:innerHeight onkeydown={onKeyDown} onkeyup={onKeyUp} onblur={onBlur} />
+<svelte:window
+    bind:innerWidth
+    bind:innerHeight
+    onkeydown={onKeyDown}
+    onkeyup={onKeyUp}
+    onblur={onBlur}
+/>
 <Navbar>
     {#if cargado}
         <DetalleMultiple {cliente} {nuevoProducto}>
@@ -509,20 +734,32 @@
                 bind:remito={remitoMov}
                 bind:observacion
                 bind:ingreso
+                {movimientosrows}
                 {onInputRemito}
+                {procesar}
             />
             <div
                 class="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700 pb-1"
             >
-                {#each opciones as option}
+                {#each opciones.filter((o) => ingreso == 0 || o.id != "prod") as option}
                     <button
                         onclick={() => changeTab(option.id)}
-                        class="hover:cursor-pointer px-4 py-2 text-sm font-medium rounded-t-lg transition-all duration-200 whitespace-nowrap
+                        class="hover:cursor-pointer indicator px-4 py-2 text-sm font-medium rounded-t-lg transition-all duration-200 whitespace-nowrap
                                 {tab === option.id
                             ? 'bg-transparent  text-red-900 dark:text-red-400  border-t-2 border-e-2 border-s-2 border-red-900 dark:border-red-400 shadow-sm'
                             : 'text-gray-900 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'}"
                     >
                         {option.nombre}
+                        {#if option.id == "movi"}
+                            <span class="indicator-item indicator-middle badge">
+                                {movimientosrows.length}
+                            </span>
+                        {/if}
+                        {#if option.id == "stock"}
+                            <span class="indicator-item indicator-middle badge">
+                                {stocksnuevos.length}
+                            </span>
+                        {/if}
                     </button>
                 {/each}
             </div>
@@ -547,7 +784,6 @@
                     <div class="flex flex-col gap-1 py-1">
                         <DetallesMultiples
                             {movimientosrows}
-                            openDelModal={quitarMovimiento}
                             openDetalleDelModal={quitarDetalle}
                         />
                     </div>

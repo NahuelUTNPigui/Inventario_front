@@ -6,6 +6,8 @@
         remito = $bindable(""),
         ingreso = $bindable(0),
         onInputRemito = () => {},
+        movimientosrows = [],
+        procesar = () => {},
     } = $props();
 </script>
 
@@ -83,5 +85,20 @@
                 bind:value={observacion}
             />
         </label>
+    </div>
+    <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1 mt-4">
+        <button
+            onclick={procesar}
+            
+            class="
+                cursor-pointer w-full
+                dark:bg-red-900 dark:hover:bg-red-800
+                bg-red-900 hover:bg-red-800
+                text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200
+            "
+            disabled={movimientosrows.length ==0 }
+        >
+            Procesar
+        </button>
     </div>
 </div>
