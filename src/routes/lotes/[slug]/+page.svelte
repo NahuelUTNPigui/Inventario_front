@@ -38,7 +38,7 @@
         cierre: "",
         lote: "",
         remito: "",
-        detallemovimiento:"",
+        detallemovimiento: "",
         edit: false,
     };
     let detallelote = $state(defaultlote);
@@ -66,7 +66,7 @@
     let ingreso = $state("");
     let cierre = $state("");
     let vencimientopasado = $derived(new Date(vencimiento) < new Date(ingreso));
-    let detallemovimiento = $state("")
+    let detallemovimiento = $state("");
     //Data viejo
 
     let cerradoviejo = $state(0);
@@ -190,18 +190,20 @@
                 cantidad: cantidad + cantidadmov,
                 detallemovimiento: recorddetalle.id,
             };
-            if(detallemovimiento!=""){
+            if (detallemovimiento != "") {
                 let dataprevdetalle = {
-                    siguiente:recorddetalle.id
-                }
-                await pb.collection("detallemovimientos").update(detallemovimiento, dataprevdetalle);
+                    siguiente: recorddetalle.id,
+                };
+                await pb
+                    .collection("detallemovimientos")
+                    .update(detallemovimiento, dataprevdetalle);
             }
-            detallemovimiento = recorddetalle.id
+            detallemovimiento = recorddetalle.id;
             let recordlote = await pb.collection("lotes").update(id, lotedata);
             closeIngreso();
             cantidad = cantidad + cantidadmov;
             await movimientoRef.getData();
-            saveLocalData()
+            saveLocalData();
             Swal.fire(
                 "Éxito movimiento",
                 "Se pudo crear el ingreso",
@@ -231,7 +233,6 @@
             remito: remitomov,
         };
         try {
-            
             let recordmov = await pb
                 .collection("movimientos")
                 .create(movimiento);
@@ -256,21 +257,23 @@
                 pendiente: pendiente + pendientemov,
                 detallemovimiento: recorddetalle.id,
             };
-            if(detallemovimiento!=""){
+            if (detallemovimiento != "") {
                 let dataprevdetalle = {
-                    siguiente:recorddetalle.id
-                }
-                await pb.collection("detallemovimientos").update(detallemovimiento, dataprevdetalle);
+                    siguiente: recorddetalle.id,
+                };
+                await pb
+                    .collection("detallemovimientos")
+                    .update(detallemovimiento, dataprevdetalle);
             }
-            
-            detallemovimiento = recorddetalle.id
-            
+
+            detallemovimiento = recorddetalle.id;
+
             pendiente += pendientemov;
             let recordlote = await pb.collection("lotes").update(id, lotedata);
             closeEgreso();
             cantidad = cantidad - cantidadmov;
             await movimientoRef.getData();
-            saveLocalData()
+            saveLocalData();
             Swal.fire("Éxito movimiento", "Se pudo crear el egreso", "success");
         } catch (err) {
             console.error(err);
@@ -332,7 +335,7 @@
         cierre = detallelote.cierre;
         remito = detallelote.remito;
         lote = detallelote.lote;
-        detallemovimiento=detallelote.detallemovimiento
+        detallemovimiento = detallelote.detallemovimiento;
         edit = detallelote.edit;
         let slug = page.params.slug;
         if (slug == "0") {
@@ -351,7 +354,8 @@
 
         unidades = recordu;
 
-        clientes = recordc.map((c) => ({ ...c }))
+        clientes = recordc
+            .map((c) => ({ ...c }))
             .sort((a, b) =>
                 a.nombre.toLocaleLowerCase() < b.nombre.toLocaleLowerCase()
                     ? -1
@@ -418,10 +422,18 @@
                 precargado: false,
                 remito,
             };
-
+            let movimientopendiente = {
+                active: true,
+                fecha: ingreso + " 03:00:00",
+                observacion: "Nuevo stock pendiente",
+                ingreso: 1,
+                codigo: makecodigo("mov", 3, true),
+                precargado: false,
+                remito,
+            };
             let detalle = {
                 cantidad: cantidad,
-                pendiente: pendiente,
+                pendiente: 0,
                 cliente,
                 producto: producto,
                 unidad,
@@ -429,7 +441,19 @@
                 movimiento: "",
                 historial: 0,
                 remito,
-                primero:true
+                primero: true,
+            };
+            let detallependiente = {
+                cantidad: 0,
+                pendiente,
+                cliente,
+                producto: producto,
+                unidad,
+                lote: "",
+                movimiento: "",
+                historial: 0,
+                remito,
+                primero: true,
             };
             let data = {
                 codigo,
@@ -437,6 +461,7 @@
                 cerrado: 0,
                 producto,
                 cantidad,
+                pendiente,
                 fechavencimiento:
                     vencimiento.length > 0 ? vencimiento + " 03:00:00" : "",
                 fechaingreso: ingreso.length > 0 ? ingreso + " 03:00:00" : "",
@@ -462,6 +487,17 @@
                     await pb
                         .collection("lotes")
                         .update(recordc.id, datalotedetalle);
+                    if (pendiente > 0) {
+                        let recordmovpen = await pb
+                            .collection("movimientos")
+                            .create(movimientopendiente);
+                        detallependiente.movimiento = recordmovpen.id;
+                        detallependiente.lote = recordc.id;
+                        let recorddetallepen = await pb
+                            .collection("detallemovimientos")
+                            .create(detallependiente);
+                        await pb.collection("detallemovimientos").update(recorddetalle.id,{siguiente:recorddetallepen.id})
+                    }
                 }
                 Swal.fire(
                     "Éxito guardar",
@@ -469,6 +505,7 @@
                     "success",
                 );
             } catch (err) {
+                console.error(err)
                 Swal.fire(
                     "Error guardar",
                     `No se logró registar el lote`,
@@ -484,11 +521,11 @@
             cerrado: 1,
             fechacierre: new Date().toISOString().split("T")[0] + " 03:00:00",
         };
-        cerrado = 1
-        cierre = new Date().toISOString().split("T")[0]
+        cerrado = 1;
+        cierre = new Date().toISOString().split("T")[0];
         try {
             let recordc = await pb.collection("lotes").update(id, data);
-            saveLocalData()
+            saveLocalData();
             Swal.fire("Éxito editar", `Se logró cerrar el lote`, "success");
         } catch (err) {
             Swal.fire("Error edición", `No se logró cerrar el lote`, "error");
@@ -501,11 +538,11 @@
             cerrado: 0,
             fechacierre: new Date().toISOString().split("T")[0] + " 03:00:00",
         };
-        cierre = ""
-        cerrado = 0
+        cierre = "";
+        cerrado = 0;
         try {
             let recordc = await pb.collection("lotes").update(id, data);
-            saveLocalData()
+            saveLocalData();
             Swal.fire("Éxito editar", `Se logró reabrir el lote`, "success");
         } catch (err) {
             Swal.fire("Error edición", `No se logró reabrir el lote`, "error");
@@ -535,7 +572,7 @@
         }
         try {
             let recordc = await pb.collection("lotes").update(id, data);
-            saveLocalData()
+            saveLocalData();
             Swal.fire("Éxito editar", `Se logró editar el lote`, "success");
         } catch (err) {
             Swal.fire("Error edición", `No se logró editar el lote`, "error");
@@ -689,8 +726,8 @@
                         >
                             {cerrado == 1
                                 ? "Ya esta cerrado, se puede reabrir"
-                                : "Si se cierra el stock, queda a modo de historial"}</span
-                        >
+                                : "Si se cierra el stock, queda a modo de historial"}
+                        </span>
                     </label>
                     {#if cerrado == 0}
                         <button
@@ -740,8 +777,8 @@
                             text-gray-500
                         "
                     >
-                        Codigo</span
-                    >
+                        Codigo
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -763,8 +800,8 @@
                     
                 "
                     >
-                        Fecha</span
-                    >
+                        Fecha
+                    </span>
                 </label>
                 <input
                     id="Fecha"
@@ -791,8 +828,8 @@
                             text-gray-500
                         "
                     >
-                        Remito</span
-                    >
+                        Remito
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -813,8 +850,8 @@
                             text-gray-500
                         "
                     >
-                        Observacion</span
-                    >
+                        Observacion
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -835,8 +872,8 @@
                             text-gray-500
                         "
                     >
-                        Cantidad</span
-                    >
+                        Cantidad
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -852,12 +889,16 @@
             <form method="dialog">
                 <button
                     class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
-                    onclick={closeIngreso}>Cerrar</button
+                    onclick={closeIngreso}
                 >
+                    Cerrar
+                </button>
                 <button
                     class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
-                    onclick={guardarIngreso}>Guardar</button
+                    onclick={guardarIngreso}
                 >
+                    Guardar
+                </button>
             </form>
         </div>
     </div>
@@ -876,8 +917,8 @@
                             text-gray-500
                         "
                     >
-                        Codigo</span
-                    >
+                        Codigo
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -899,8 +940,8 @@
                     
                 "
                     >
-                        Fecha</span
-                    >
+                        Fecha
+                    </span>
                 </label>
                 <input
                     id="Fecha"
@@ -927,8 +968,8 @@
                             text-gray-500
                         "
                     >
-                        Remito</span
-                    >
+                        Remito
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -949,8 +990,8 @@
                             text-gray-500
                         "
                     >
-                        Observacion</span
-                    >
+                        Observacion
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -971,8 +1012,8 @@
                             text-gray-500
                         "
                     >
-                        Cantidad</span
-                    >
+                        Cantidad
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -993,8 +1034,8 @@
                             text-gray-500
                         "
                     >
-                        Pendiente</span
-                    >
+                        Pendiente
+                    </span>
                 </label>
                 <label class="input-group">
                     <input
@@ -1010,12 +1051,16 @@
             <form method="dialog">
                 <button
                     class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
-                    onclick={closeEgreso}>Cerrar</button
+                    onclick={closeEgreso}
                 >
+                    Cerrar
+                </button>
                 <button
                     class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
-                    onclick={guardarEgreso}>Guardar</button
+                    onclick={guardarEgreso}
                 >
+                    Guardar
+                </button>
             </form>
         </div>
     </div>
@@ -1034,13 +1079,16 @@
             <form method="dialog">
                 <button
                     class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
-                    onclick={cerrarProducto}>Cerrar</button
+                    onclick={cerrarProducto}
                 >
+                    Cerrar
+                </button>
                 <button
                     onclick={guardarProducto}
                     class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
-                    >Guardar</button
                 >
+                    Guardar
+                </button>
             </form>
         </div>
     </div>

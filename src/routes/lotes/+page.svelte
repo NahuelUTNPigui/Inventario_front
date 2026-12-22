@@ -521,19 +521,18 @@
         listaUndo.push(undoMove);
         detalleUndo.listaUndo = listaUndo;
         storageUndo.save(detalleUndo);
-        let detas = await getAllDetallesLoteFecha(idlotependiente, onlydatefecha);
-
-        let cadena = getCadena(detas, iddetalle);
+        //let detas = await getAllDetallesLoteFecha(idlotependiente, onlydatefecha);
+        //let cadena = getCadena(detas, idpendiente);
         try {
-            for (let i = 0; i < cadena.length; i++) {
-                let fila = cadena[i];
-                let datahistorial = {
-                    historial: fila.historial - pendientedetalle,
-                };
-                await pb
-                    .collection("detallemovimientos")
-                    .update(fila.id, datahistorial);
-            }
+            //for (let i = 0; i < cadena.length; i++) {
+            //    let fila = cadena[i];
+            //    let datahistorial = {
+            //        historial: fila.historial - pendientedetalle,
+            //    };
+            //    await pb
+            //        .collection("detallemovimientos")
+            //        .update(fila.id, datahistorial);
+            //}
             await pb
                 .collection("detallemovimientos")
                 .update(idpendiente, datadetalle);
@@ -570,22 +569,21 @@
             detalleUndo.listaUndo = listaUndo;
             storageUndo.save(detalleUndo);
             //fin undo
-            let detas = await getAllDetallesLoteFecha(
-                idlotependiente,
-                onlydatefecha,
-            );
-
-            let cadena = getCadena(detas, iddetalle);
+            //let detas = await getAllDetallesLoteFecha(
+            //    idlotependiente,
+            //    onlydatefecha,
+            //);
+            //let cadena = getCadena(detas, iddetalle);
             try {
-                for (let i = 0; i < cadena.length; i++) {
-                    let fila = cadena[i];
-                    let datahistorial = {
-                        historial: fila.historial - pendiente,
-                    };
-                    await pb
-                        .collection("detallemovimientos")
-                        .update(fila.id, datahistorial);
-                }
+                //for (let i = 0; i < cadena.length; i++) {
+                //    let fila = cadena[i];
+                //    let datahistorial = {
+                //        historial: fila.historial - pendiente,
+                //    };
+                //    await pb
+                //        .collection("detallemovimientos")
+                //        .update(fila.id, datahistorial);
+                //}
                 await pb
                     .collection("detallemovimientos")
                     .update(idpendiente, datadetalle);

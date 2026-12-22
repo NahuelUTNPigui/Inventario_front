@@ -309,24 +309,23 @@
             detalleUndo.listaUndo = listaUndo;
             storageUndo.save(detalleUndo);
             //fin undo
-            let detas = await getAllDetallesLoteFecha(
-                idlotedetalle,
-                onlydatefecha,
-            );
-
-            let cadena = getCadena(detas, iddetalle);
+            //let detas = await getAllDetallesLoteFecha(
+            //    idlotedetalle,
+            //    onlydatefecha,
+            //);
+            //let cadena = getCadena(detas, iddetalle);
             
             try {
-                for (let i = 0; i < cadena.length; i++) {
-                    let fila = cadena[i];
-                    let datahistorial = {
-                        historial: fila.historial + pendiente,
-                    };
-                    console.log(datahistorial)
-                    await pb
-                        .collection("detallemovimientos")
-                        .update(fila.id, datahistorial);
-                }
+                //for (let i = 0; i < cadena.length; i++) {
+                //    let fila = cadena[i];
+                //    let datahistorial = {
+                //        historial: fila.historial + pendiente,
+                //    };
+                //    
+                //    await pb
+                //        .collection("detallemovimientos")
+                //        .update(fila.id, datahistorial);
+                //}
                 await pb
                     .collection("detallemovimientos")
                     .update(iddetalle, datadetalle);
@@ -384,9 +383,8 @@
         detalleUndo.listaUndo = listaUndo;
         storageUndo.save(detalleUndo);
         ///
-        let detas = await getAllDetallesLoteFecha(idlotedetalle, onlydatefecha);
-
-        let cadena = getCadena(detas, iddetalle);
+        //let detas = await getAllDetallesLoteFecha(idlotedetalle, onlydatefecha);
+        //let cadena = getCadena(detas, iddetalle);
         //console.log(onlydatefecha)
         //console.log(detas)
         //console.log(cadena)
@@ -395,15 +393,15 @@
             await pb
                 .collection("detallemovimientos")
                 .update(iddetalle, datadetalle);
-            for (let i = 0; i < cadena.length; i++) {
-                let fila = cadena[i];
-                let datahistorial = {
-                    historial: fila.historial - pendientedetalle,
-                };
-                await pb
-                    .collection("detallemovimientos")
-                    .update(fila.id, datahistorial);
-            }
+            //for (let i = 0; i < cadena.length; i++) {
+            //    let fila = cadena[i];
+            //    let datahistorial = {
+            //        historial: fila.historial - pendientedetalle,
+            //    };
+            //    await pb
+            //        .collection("detallemovimientos")
+            //        .update(fila.id, datahistorial);
+            //}
             await pb.collection("lotes").update(idlotedetalle, datalote);
             Swal.fire("Éxito egreso", "Se logró crear el egreso", "success");
             await getData();
