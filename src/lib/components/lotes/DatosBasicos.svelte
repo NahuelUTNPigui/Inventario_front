@@ -59,7 +59,7 @@
     );
     let productosclientes = $derived(
         cliente.length > 0
-            ? productos.filter((p) => p.cliente == cliente)
+            ? productos.filter((p) => p.cliente == cliente || p.generico)
             : productos,
     );
 

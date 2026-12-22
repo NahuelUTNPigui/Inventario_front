@@ -166,6 +166,7 @@
             remito: remitomov,
             precargado: false,
         };
+
         try {
             let recordmov = await pb
                 .collection("movimientos")
@@ -186,19 +187,20 @@
             let recorddetalle = await pb
                 .collection("detallemovimientos")
                 .create(detalle);
+            
             let lotedata = {
                 cantidad: cantidad + cantidadmov,
-                detallemovimiento: recorddetalle.id,
+                //detallemovimiento: recorddetalle.id,
             };
-            if (detallemovimiento != "") {
-                let dataprevdetalle = {
-                    siguiente: recorddetalle.id,
-                };
-                await pb
-                    .collection("detallemovimientos")
-                    .update(detallemovimiento, dataprevdetalle);
-            }
-            detallemovimiento = recorddetalle.id;
+            //if (detallemovimiento != "") {
+            //    let dataprevdetalle = {
+            //        siguiente: recorddetalle.id,
+            //    };
+            //    await pb
+            //        .collection("detallemovimientos")
+            //        .update(detallemovimiento, dataprevdetalle);
+            //}
+            //detallemovimiento = recorddetalle.id;
             let recordlote = await pb.collection("lotes").update(id, lotedata);
             closeIngreso();
             cantidad = cantidad + cantidadmov;
@@ -255,18 +257,17 @@
             let lotedata = {
                 cantidad: cantidad - cantidadmov,
                 pendiente: pendiente + pendientemov,
-                detallemovimiento: recorddetalle.id,
+                //detallemovimiento: recorddetalle.id,
             };
-            if (detallemovimiento != "") {
-                let dataprevdetalle = {
-                    siguiente: recorddetalle.id,
-                };
-                await pb
-                    .collection("detallemovimientos")
-                    .update(detallemovimiento, dataprevdetalle);
-            }
-
-            detallemovimiento = recorddetalle.id;
+            //if (detallemovimiento != "") {
+            //    let dataprevdetalle = {
+            //        siguiente: recorddetalle.id,
+            //    };
+            //    await pb
+            //        .collection("detallemovimientos")
+            //        .update(detallemovimiento, dataprevdetalle);
+            //}
+            //detallemovimiento = recorddetalle.id;
 
             pendiente += pendientemov;
             let recordlote = await pb.collection("lotes").update(id, lotedata);
@@ -284,6 +285,8 @@
             );
         }
     }
+    
+    // fin movimiento
     //tabs
     let tab = $state("base");
     let tabs = [

@@ -255,9 +255,8 @@
     }
     //Falta Mover el puntero del detalle
     async function eliminar() {
-        let dataeliminar = {eliminado:true}
+        let dataeliminar = { eliminado: true };
         try {
-            
             for (let i = 0; i < detalles.length; i++) {
                 let fila = detalles[i];
                 await pb
@@ -265,27 +264,22 @@
                     .update(fila.id, dataeliminar);
                 let lote = fila.expand.lote;
                 //Es decir este es el ultimo movimiento
-
-                if (lote.detallemovimiento == fila.id) {
-                    let antiingreso = ingreso == 0 ? -1 : 1;
-                    let cantidaddetalle = fila.cantidad;
-                    let pendientedetalle = fila.pendiente;
-                    let cantidadlote = lote.cantidad;
-                    let pendientelote = lote.pendiente;
-                    let nuevacantidad =
-                        cantidadlote + antiingreso * cantidaddetalle;
-                    let nuevopendiente =
-                        pendientelote + antiingreso * pendientedetalle;
-                    let loteupdate = {
-                        detallemovimiento: "",
-                        cantidad: nuevacantidad,
-                        pendiente: pendientedetalle,
-                    };
-                    if (fila.primero) {
-                        loteupdate.active = false;
-                    }
-                    await pb.collection("lotes").update(lote.id, loteupdate);
-                }
+                // Elimina  lo que quierass
+                let antiingreso = ingreso == 0 ? -1 : 1;
+                let cantidaddetalle = fila.cantidad;
+                let pendientedetalle = fila.pendiente;
+                let cantidadlote = lote.cantidad;
+                let pendientelote = lote.pendiente;
+                let nuevacantidad =
+                    cantidadlote + antiingreso * cantidaddetalle;
+                let nuevopendiente =
+                    pendientelote + antiingreso * pendientedetalle;
+                let loteupdate = {
+                    detallemovimiento: "",
+                    cantidad: nuevacantidad,
+                    pendiente: pendientedetalle,
+                };
+                await pb.collection("lotes").update(lote.id, loteupdate);
             }
 
             await pb.collection("movimientos").update(id, dataeliminar);
@@ -297,7 +291,7 @@
                 "success",
             );
         } catch (err) {
-            console.log(err)
+            console.log(err);
             Swal.fire(
                 "Error eliminar",
                 `No se logró eliminar el movimiento`,
@@ -317,29 +311,23 @@
                 let dataeliminar = { eliminado: true };
                 if (lote) {
                     //Es decir este es el ultimo movimiento
-                    if (lote.detallemovimiento == iddeta) {
-                        let antiingreso = ingreso == 0 ? -1 : 1;
-                        let cantidaddetalle = deta.cantidad;
-                        let cantidadlote = lote.cantidad;
-                        let pendientedetalle = deta.pendiente;
-                        let pendientelote = lote.pendiente;
-                        let nuevacantidad =
-                            cantidadlote + antiingreso * cantidaddetalle;
-                        //creo que es al reves
-                        let nuevopendiente =
-                            pendientelote - antiingreso * pendientedetalle;
-                        let loteupdate = {
-                            detallemovimiento: "",
-                            cantidad: nuevacantidad,
-                            pendiente: nuevopendiente,
-                        };
-                        if (deta.primero) {
-                            loteupdate.active = false;
-                        }
-                        await pb
-                            .collection("lotes")
-                            .update(lote.id, loteupdate);
-                    }
+                    let antiingreso = ingreso == 0 ? -1 : 1;
+                    let cantidaddetalle = deta.cantidad;
+                    let cantidadlote = lote.cantidad;
+                    let pendientedetalle = deta.pendiente;
+                    let pendientelote = lote.pendiente;
+                    let nuevacantidad =
+                        cantidadlote + antiingreso * cantidaddetalle;
+                    //creo que es al reves
+                    let nuevopendiente =
+                        pendientelote - antiingreso * pendientedetalle;
+                    let loteupdate = {
+                        detallemovimiento: "",
+                        cantidad: nuevacantidad,
+                        pendiente: nuevopendiente,
+                    };
+
+                    await pb.collection("lotes").update(lote.id, loteupdate);
                 }
 
                 await pb
@@ -426,7 +414,6 @@
 
     //deberia restablecer el stock de los lotes
     function quitarLote(p_id) {
-        
         detalles = detalles.filter((d) => d.idfila != p_id);
     }
 
@@ -575,7 +562,7 @@
                     fecha,
                     conlote: true,
                     lote: idlote,
-                    remito:remitoMov,
+                    remito: remitoMov,
                     cliente: filastock.cliente,
                     nombrelote: filastock.lote,
                     devolucion: p_devolucion,
@@ -664,30 +651,31 @@
                         remito: fila.remito,
                         primero: false,
                     };
-                    if (fila.conlote) {
-                        detalle.historial = cantidadlote;
-                    } else {
-                        detalle.primero = true;
-                    }
+                    //if (fila.conlote) {
+                    //    detalle.historial = cantidadlote;
+                    //} else {
+                    //    detalle.primero = true;
+                    //}
                     let recorddetalle = await pb
                         .collection("detallemovimientos")
                         .create(detalle);
                     let datalotedetalle = {
                         detallemovimiento: recorddetalle.id,
                     };
-                    if (fila.conlote) {
-                        datalotedetalle.cantidad =
-                            fila.cantidadlote + fila.cantidad;
-                        //aca hago el nuevo elemento del linked list
-                        if (fila.siguiente != "") {
-                            let dataprev = {
-                                siguiente: recorddetalle.id,
-                            };
-                            await pb
-                                .collection("detallemovimientos")
-                                .update(fila.siguiente, dataprev);
-                        }
-                    }
+                    //No va el truco de contabilidad
+                    //if (fila.conlote) {
+                    //    datalotedetalle.cantidad =
+                    //        fila.cantidadlote + fila.cantidad;
+                    //    //aca hago el nuevo elemento del linked list
+                    //    if (fila.siguiente != "") {
+                    //        let dataprev = {
+                    //            siguiente: recorddetalle.id,
+                    //        };
+                    //        await pb
+                    //            .collection("detallemovimientos")
+                    //            .update(fila.siguiente, dataprev);
+                    //    }
+                    //}
 
                     await pb
                         .collection("lotes")
@@ -762,8 +750,8 @@
                             ingreso: 0,
                             codigo: "Devolucion - " + codigo,
                             precargado: false,
-                            remito: "Devolucion - "+fila.remito,
-                            devolucion:true
+                            remito: "Devolucion - " + fila.remito,
+                            devolucion: true,
                         };
                         let recordmov = await pb
                             .collection("movimientos")
@@ -778,7 +766,7 @@
                             lote: fila.idfila,
                             cliente: fila.cliente,
                             historial: fila.cantidadlote - fila.cantidad,
-                            remito: "Devolucion - "+fila.remito,
+                            remito: "Devolucion - " + fila.remito,
                             pendiente: 0,
                         };
                         let recorddetalledev = await pb
@@ -792,17 +780,17 @@
                         .collection("detallemovimientos")
                         .create(detalle);
                     let idsiguiente = recorddetalle.id;
-                    if (fila.siguiente != "") {
-                        let dataprev = {
-                            siguiente: idsiguiente,
-                        };
-                        let movdev = await pb
-                            .collection("detallemovimientos")
-                            .update(fila.siguiente, dataprev);
-                    }
-                    if (!condevolucion) {
-                        lotedata.detallemovimiento = recorddetalle.id;
-                    }
+                    //if (fila.siguiente != "") {
+                    //    let dataprev = {
+                    //        siguiente: idsiguiente,
+                    //    };
+                    //    let movdev = await pb
+                    //        .collection("detallemovimientos")
+                    //        .update(fila.siguiente, dataprev);
+                    //}
+                    //if (!condevolucion) {
+                    //    lotedata.detallemovimiento = recorddetalle.id;
+                    //}
                     let recordlote = await pb
                         .collection("lotes")
                         .update(fila.idfila, lotedata);
@@ -906,47 +894,10 @@
         iddetallelote = p_detalle.lote;
         detallemov.showModal();
     }
-    // la fecha es del tipo aaaa-MM-dd
-    async function getAllDetallesLoteFecha(idlote, fecha) {
-        //let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`
-        let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`;
-        const recordsm = await pb.collection("detallemovimientos").getFullList({
-            expand: "movimiento",
-            filter: filtro,
-            sort: "created",
-        });
-        let detas = recordsm;
-        return detas;
-    }
-    async function getAllDetallesLote(idlote, fecha) {
-        let filtro = `movimiento.active = true && lote='${idlote}'`;
-        const recordsm = await pb.collection("detallemovimientos").getFullList({
-            expand: "movimiento",
-            filter: filtro,
-            sort: "created",
-        });
-        let detas = recordsm;
-        return detas;
-    }
-    function getCadena(detas, idprimero) {
-        let cadena = [];
-        let idbuscar = idprimero;
-        let idsiguiente = "";
-        let idx = detas.findIndex((d) => d.id == idprimero);
-
-        if (idx != -1) {
-            for (let i = idx + 1; i < detas.length; i++) {
-                let fila = detas[i];
-                cadena.push(fila);
-            }
-        }
-
-        return cadena;
-    }
+    
+    
+    
     async function editarDetalle() {
-        let detas = await getAllDetallesLoteFecha(iddetallelote, fecha);
-
-        let cadena = getCadena(detas, iddetalle);
 
         if (cantidadcambiada) {
             let antiingreso = ingreso == 0 ? 1 : -1;
@@ -963,7 +914,7 @@
             //Esta bien
             let datadetalle = {
                 unidad: unidaddetalle,
-                remito:remitodetalle,
+                remito: remitodetalle,
                 cantidad: cantidaddetalle,
                 pendiente: pendientedetalle,
             };
@@ -973,18 +924,7 @@
                     .collection("detallemovimientos")
                     .update(iddetalle, datadetalle);
                 await pb.collection("lotes").update(iddetallelote, datastock);
-                for (let i = 0; i < cadena.length; i++) {
-                    let fila = cadena[i];
-                    let datahistorial = {
-                        historial:
-                            fila.historial -
-                            antiingreso *
-                                (cantidaddetalleviejo - cantidaddetalle),
-                    };
-                    await pb
-                        .collection("detallemovimientos")
-                        .update(fila.id, datahistorial);
-                }
+                
                 await getDetalles();
                 Swal.fire(
                     "Éxito edición",
@@ -1002,7 +942,7 @@
         } else {
             let data = {
                 unidad: unidaddetalle,
-                remito:remitodetalle
+                remito: remitodetalle,
             };
             try {
                 await pb
@@ -1023,7 +963,7 @@
                 );
             }
         }
-        await getDetalles()
+        await getDetalles();
     }
     async function confirmEgreso(p_id) {
         Swal.fire({

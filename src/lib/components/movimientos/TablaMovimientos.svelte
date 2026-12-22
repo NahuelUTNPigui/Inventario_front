@@ -44,8 +44,8 @@
         let hashgrupos = {};
         let resultado = [];
 
-        for (let i = 0; i < rows.length; i++) {
-            let fila = rows[i];
+        for (let i = 0; i < movimientosrows.length; i++) {
+            let fila = movimientosrows[i];
             let fecha = fila.expand.movimiento.fecha
             let filahash = fila.remito.length>0?fila.remito+fecha:fila.movimiento+fila.movimiento
             if (hashgrupos[filahash]) {

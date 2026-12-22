@@ -249,7 +249,6 @@
                         id: idmove,
                         fecha,
                         observacion,
-                        cliente: "",
                         ingreso,
                         codigo,
                         remito,
@@ -369,7 +368,7 @@
                 let filastock = stock[idx_lote];
                 let cantidadxgrupo = p_cantidad;
                 let pendientedetalle = p_pendiente;
-                siguiente = filastock.detallemovimiento;
+                //siguiente = filastock.detallemovimiento;
                 let p = productos.find((pro) => pro.id == filastock.producto);
                 if (!p) {
                     return;
@@ -400,7 +399,6 @@
                         id: idmove,
                         fecha: fecha,
                         observacion,
-                        cliente: "",
                         ingreso,
                         codigo,
                         remito,
@@ -423,7 +421,7 @@
                     remito,
                     pendiente: p_pendiente,
                     primero: false,
-                    siguiente: filastock.detallemovimiento,
+                    //siguiente: filastock.detallemovimiento,
                     pendienteViejo: 0,
                     ingreso,
                     expand: {
@@ -461,7 +459,7 @@
                         pendiente: 0,
                         primero: false,
                         devolucion: true,
-                        siguiente: iddeta,
+                        //siguiente: iddeta,
                         pendienteViejo: 0,
                         expand: {
                             movimiento: { ...filamovimientodev },
@@ -603,7 +601,7 @@
                     if (nuevolote) {
                         if (tablalotes[filadeta.lote]) {
                             idlote = tablalotes[filadeta.lote].idlote;
-                            siguiente = tablalotes[filadeta.lote].siguiente;
+                            //siguiente = tablalotes[filadeta.lote].siguiente;
                             cantidadlote =
                                 tablalotes[filadeta.lote].cantidadlote;
                         } else {
@@ -625,6 +623,8 @@
                                 let codigolote = `${productos[pidx].codigo} ${lotenuevo.lote.length > 0 ? " - " + lotenuevo.lote : ""}${lotenuevo.remito.length > 0 ? " - " + lotenuevo.remito : ""} ${datecodigo + " - " + makenumber(4)}`;
                                 let lotedata = {
                                     cantidad: lotenuevo.cantidad,
+                                    pendiente: lotenuevo.pendiente,
+
                                     producto: lotenuevo.producto,
                                     unidad: lotenuevo.unidad,
                                     codigo: codigolote,
@@ -645,6 +645,7 @@
                                 //};
                                 //pb_lotes.push(recordlote)
                                 cantidadlote = lotenuevo.cantidad;
+                                pendientelote = lotenuevo.pendiente;
                                 idlote = recordlote.id;
                                 tablalotes[filadeta.lote] = {
                                     idlote,
@@ -670,7 +671,7 @@
                                 cantidadlote: lot.cantidad,
                                 pendientelote: lot.pendiente,
                             };
-                            siguiente = lot.detallemovimiento;
+                            //siguiente = lot.detallemovimiento;
                             cantidadlote = lot.cantidad;
                             pendientelote = lot.pendiente;
                         }
@@ -679,6 +680,7 @@
                     let datadetalle = {
                         movimiento: recordmov.id,
                         cantidad: filadeta.cantidad,
+                        pendiente: filadeta.pendiente,
                         producto: filadeta.producto,
                         unidad: filadeta.unidad,
                         active: true,
@@ -688,7 +690,7 @@
                         historial: filadeta.historial,
                         devolucion: filadeta.devolucion,
                         primero,
-                        siguiente,
+                        //siguiente,
                     };
                     let recorddetalle = await pb
                         .collection("detallemovimientos")
@@ -802,7 +804,7 @@
 <Navbar>
     {#if cargado}
         <DetalleMultiple {cliente} {nuevoProducto}>
-            <span>En construccion ...</span>
+            
             <HeaderMultiple
                 {clientes}
                 bind:cliente

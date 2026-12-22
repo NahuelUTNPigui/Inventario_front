@@ -410,33 +410,7 @@
             Swal.fire("Error egreso", "No se logró crear el egreso", "error");
         }
     }
-    // la fecha es del tipo aaaa-MM-dd
-    async function getAllDetallesLoteFecha(idlote, fecha) {
-        //let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`
-        let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`;
-        const recordsm = await pb.collection("detallemovimientos").getFullList({
-            expand: "movimiento",
-            filter: filtro,
-            sort: "created",
-        });
-        let detas = recordsm;
-        return detas;
-    }
-    function getCadena(detas, idprimero) {
-        let cadena = [];
-        let idbuscar = idprimero;
-        let idsiguiente = "";
-        let idx = detas.findIndex((d) => d.id == idprimero);
-
-        if (idx != -1) {
-            for (let i = idx + 1; i < detas.length; i++) {
-                let fila = detas[i];
-                cadena.push(fila);
-            }
-        }
-
-        return cadena;
-    }
+    
     //fin pendientes
     function getNombreCliente(p_cliente) {
         let c_idx = clientes.findIndex((c) => c.id == p_cliente);

@@ -1,28 +1,33 @@
-# Multiples movimientos
-## Pantalla
-### Header
-* Fecha, cliente.
-### Form mov
-* Tipo mov, remito, observacion
-### Form detalle
-#### Nuevo lote
-* producto, cantidad, unidad, vencimiento, lote
-#### Existing lote
-* select prod, select stock, cantidad, (pendiente), ( devolucion)
+# Historial
+* Hace ruido porque necesito traer todos los detalles. 
+* Y si busco todos los detalles de un lote hasta que uno tenga la fecha anterior al egreso
 
-### Tabla de detalles de movimientos
-* Fecha, cliente, producto, cantidad/pendiente, eliminar,
+# Linked list
+* Si es virtual, la linked list. Solo la creo en el historial
 
-## Mecanismo
-0) Creo los hash tables de lotes y detalles
-1) Junto todos los detalles en sus movimientos.
-2) En cada movimiento
-3) En cada detalle
-4) Me fijo si el lote es nuevo o no
-5) Si es nuevo el lote
-6) Si es nuevo el lote y no esta creado. Lo creo y lo agrego a la tabla de lotes
-7) Si es nuevo el lote y esta creado. Le pido el id a la tabla
-8) Le agrego el siguiente al lote
+* Lote -> apunta al ultimo detalle
+* Agregar detalle
+## Agregar detalle x
+* Si el lote no tiene, le agrego el detalle
+* Si tiene detalle busco el indice segun la fecha. Si la fecha es menor entonces tomo el lugar del detalle
+
+
+* for i in detalles
+* if(detax.fecha < detai.fecha)-> deta(i-1).siguiente = detax; detax.siguiente = detai
+* if(detax.fecha == detai.fecha and esIngreso(detax) and not esIngreso(detai))-> deta(i-1).siguiente = detax; detax.siguiente = detai
+* if(detax.fecha == detai.fecha and not esIngreso(detax) and not esIngreso(detai))-> deta(i-1).siguiente = detax; detax.siguiente = detai
+* if(detax.fecha == detai.fecha and not esIngreso(detax) and esIngreso(detai))->detax.siguiente = deta(i).siguiente;deta(i).siguiente = detax
+* ultimo.siguiente = detax-> detax.siguiente = vacio
+* lote 
+
+## Eliminar i 
+* deta(i-1).siguiente = detai.siguiente
+
+
+
+
+
+
 
 
 # Edición
@@ -52,10 +57,13 @@
 ### Nuevo producto lote
 
 # Mejoras
+* Reconstrucción mediante suma de movimientos
+* Editar en tabla
+* Ver que si el lote no tiene mas movimientos eliminarlo
 * Hacer la ola de edicion 
 * hacer ola de eliminacion 
 * Hacer ola de pendiente
-* Malisimo lo de la ola
+* Lista conectada esta bien pero va ser distinto
 * Ahora agrupo los detalles en remitos, cómo hago cuando quiero eliminar todos los detalles de un movimientos. 
 * Hacer una lista desplegable de los pendientes en la lista de stock tanto inicio como lotes
 * Fijarse lo de tener multiples pendientes. Para mi el truco de la ola re va
@@ -257,3 +265,27 @@ let fila = {
     siguiente: "",
 };
 
+# Multiples movimientos
+## Pantalla
+### Header
+* Fecha, cliente.
+### Form mov
+* Tipo mov, remito, observacion
+### Form detalle
+#### Nuevo lote
+* producto, cantidad, unidad, vencimiento, lote
+#### Existing lote
+* select prod, select stock, cantidad, (pendiente), ( devolucion)
+
+### Tabla de detalles de movimientos
+* Fecha, cliente, producto, cantidad/pendiente, eliminar,
+## Mecanismo
+0) Creo los hash tables de lotes y detalles
+1) Junto todos los detalles en sus movimientos.
+2) En cada movimiento
+3) En cada detalle
+4) Me fijo si el lote es nuevo o no
+5) Si es nuevo el lote
+6) Si es nuevo el lote y no esta creado. Lo creo y lo agrego a la tabla de lotes
+7) Si es nuevo el lote y esta creado. Le pido el id a la tabla
+8) Le agrego el siguiente al lote
