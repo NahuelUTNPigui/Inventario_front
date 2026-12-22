@@ -29,21 +29,24 @@
 
         for (let i = 0; i < movimientosrows.length; i++) {
             let fila = movimientosrows[i];
-            let filahash = fila.remito.length>0?fila.remito:fila.movimiento+fila.movimiento
-            if (hashgrupos[fila.movimiento]) {
-                hashgrupos[fila.movimiento].detalles.push(fila);
+            let fecha = fila.expand.movimiento.fecha
+            let filahash = fila.remito.length>0?fila.remito+fecha:fila.movimiento+fila.movimiento
+            if (hashgrupos[filahash]) {
+                hashgrupos[filahash].detalles.push(fila);
             } else {
-                hashgrupos[fila.movimiento] = {
+                hashgrupos[filahash] = {
                     filahash,
 
                     ...fila.expand.movimiento,
-                    remit:fila.remito,
+                    remito:fila.remito,
                     detalles: [fila],
                 };
             }
         }
 
         Object.values(hashgrupos).forEach((valor) => resultado.push(valor));
+        //console.log(resultado)
+        //console.log(hashgrupos)
         return resultado;
     });
     let pyfila = "py-1";
@@ -64,7 +67,7 @@
 <div class="flex flex-col gap-3">
     {#each grupos as grupo (grupo.filahash)}
         <!-- Header del Grupo (Clickable) -->
-        <div
+        <button
             class="
                 rounded-xl border p-4 transition-all cursor-pointer select-none
                 border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900
@@ -80,8 +83,9 @@
                     toggle(grupo.filahash);
                 }
             }}
-            tabindex="0"
             aria-expanded={!!abiertos[grupo.filahash]}
+            aria-label="card"
+            
         >
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3 flex-1 min-w-0">
@@ -141,12 +145,12 @@
                     {/if}
                 </div>
             </div>
-        </div>
+        </button>
 
         <!-- Detalles Desplegables -->
         {#if abiertos[grupo.filahash]}
             <div class="ml-2 mr-2 -mt-2 mb-2 space-y-2 animate-fadeIn">
-                {#each grupo.detalles as t}
+                {#each grupo.detalles as t (t.id)}
                     <div
                         class="
                             rounded-lg border p-3 transition-all
@@ -171,7 +175,7 @@
                                         Lote: <span
                                             class="rounded bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 font-mono"
                                         >
-                                            {d.expand.lote.codigo}
+                                            {t.expand.lote.codigo}
                                         </span>
                                     </p>
                                 {/if}

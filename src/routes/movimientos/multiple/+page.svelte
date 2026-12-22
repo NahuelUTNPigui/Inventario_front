@@ -23,12 +23,22 @@
     import StockMultiple from "$lib/components/movimientos/StockMultiple.svelte";
     import DetallesMultiples from "$lib/components/movimientos/DetallesMultiples.svelte";
     import tipomovimiento from "$lib/genericos/tipomovimiento";
+
     let ruta = import.meta.env.VITE_RUTA;
     const pb = new PocketBase(ruta);
+
     //Size
     let innerWidth = $state(0);
     let innerHeight = $state(0);
     let esCelu = $derived(innerWidth <= 1250);
+    //Storage
+    let defaultcierre = {
+        cerrarLotes: false,
+    };
+    let detallecierre = $state(defaultcierre);
+    let storagecierre = createStorageProxy("detallecierre", defaultcierre);
+    //fin storage
+
     //TAb
     let tab = $state("prod");
     let opciones = [
@@ -191,6 +201,8 @@
         remito = remitoMov;
     }
     onMount(async () => {
+        detallecierre = storagecierre.load();
+        cerrarLotes = detallecierre.cerrarLotes;
         await getData();
     });
     function esNuevoMovimiento() {
@@ -201,8 +213,16 @@
     }
     //procesar lotes
     function seleccionarProductoParaLote(p_cantidad) {
+        if(fecha ==""){
+            Swal.fire("Error fecha", "Debe seleccionar una fecha", "error");
+            return
+        }
         if (unidad == "") {
             Swal.fire("Error producto", "Debe seleccionar una unidad", "error");
+            return;
+        }
+        if (cliente == "") {
+            Swal.fire("Error cliente", "Debe seleccionar un cliente", "error");
             return;
         }
         if (p_cantidad < 0) {
@@ -282,7 +302,7 @@
                     lote: idlote,
                     cliente,
                     historial: 0,
-                    remito: "",
+                    remito,
                     pendiente: 0,
                     primero: true,
                     siguiente: "",
@@ -310,6 +330,10 @@
         p_pendiente = 0,
         p_devolucion = 0,
     ) {
+        if (cliente == "") {
+            Swal.fire("Error cliente", "Debe seleccionar un cliente", "error");
+            return;
+        }
         if (p_cantidad < 0) {
             Swal.fire(
                 "Cantidad negativa",
@@ -317,6 +341,26 @@
                 "error",
             );
             return;
+        }
+        if (p_devolucion < 0) {
+            Swal.fire(
+                "Devoución negativa",
+                "La devolución no puede ser negativa",
+                "error",
+            );
+            return;
+        }
+        if (p_pendiente < 0) {
+            Swal.fire(
+                "Pendiente negativo",
+                "El pendiente no puede ser negativo",
+                "error",
+            );
+            return;
+        }
+        if(fecha ==""){
+            Swal.fire("Error fecha", "Debe seleccionar una fecha", "error");
+            return
         }
         if (selectedLote != "") {
             let idx_lote = stock.findIndex((s) => s.id == selectedLote);
@@ -335,7 +379,7 @@
                 cantidadlote = filastock.cantidad;
                 pendientelote = filastock.pendiente;
                 idlote = filastock.id;
-                idproducto = p.producto;
+                idproducto = p.id;
                 fechavencimiento = filastock.fechavencimiento;
                 let idx_unidad = unidades.findIndex((u) => (u.id = unidad));
 
@@ -355,7 +399,7 @@
                     let filamovimiento = {
                         id: idmove,
                         fecha: fecha,
-                        observacion: "",
+                        observacion,
                         cliente: "",
                         ingreso,
                         codigo,
@@ -371,12 +415,12 @@
                     movimiento: movimientoregister.id,
                     cantidad: p_cantidad,
                     unidad,
-                    producto,
+                    producto: idproducto,
 
                     lote: idlote,
                     cliente,
                     historial: cantidadlote,
-                    remito: "",
+                    remito,
                     pendiente: p_pendiente,
                     primero: false,
                     siguiente: filastock.detallemovimiento,
@@ -408,12 +452,12 @@
                         movimiento: idmove + "devolucion",
                         cantidad: p_devolucion,
                         unidad,
-                        producto,
+                        producto: idproducto,
 
                         lote: idlote,
                         cliente,
                         historial: cantidadlote - p_cantidad,
-                        remito: "",
+                        remito: remito + " - devolucion",
                         pendiente: 0,
                         primero: false,
                         devolucion: true,
@@ -519,13 +563,15 @@
         Object.values(tablamovimientos).forEach((mov) => movimientos.push(mov));
 
         let errores = [];
-        let pb_movs = []
-        let pb_detas = []
-        let pb_lotes = []
+        let pb_movs = [];
+        let pb_detas = [];
+        let pb_lotes = [];
+
         for (let i = 0; i < movimientos.length; i++) {
             let fila = movimientos[i];
             let filamov = fila.movimiento;
-
+            let factoringreso = fila.ingreso == 0 ? 1 : -1;
+            let factorantingreso = fila.ingreso == 0 ? -1 : 1;
             let datamov = {
                 active: true,
                 fecha: filamov.fecha + " 03:00:00",
@@ -536,17 +582,19 @@
                 remito: filamov.remito,
             };
             try {
-                //let recordmov = await pb
-                //    .collection("movimientos")
-                //    .create(datamov);
-                let recordmov = {
-                    id: "inventado_" + i,
-                    ...datamov,
-                };
-                pb_movs.push(recordmov)
+                let recordmov = await pb
+                    .collection("movimientos")
+                    .create(datamov);
+                //let recordmov = {
+                //    id: "inventado_" + i,
+                //    ...datamov,
+                //};
+                //pb_movs.push(recordmov)
                 for (let j = 0; j < fila.detalles.length; j++) {
                     let filadeta = fila.detalles[j];
                     let idlote = filadeta.lote;
+                    let cantidadlote = 0;
+                    let pendientelote = 0;
                     let nuevoid = filadeta.lote;
                     let siguiente = "";
                     let primero = false;
@@ -556,6 +604,8 @@
                         if (tablalotes[filadeta.lote]) {
                             idlote = tablalotes[filadeta.lote].idlote;
                             siguiente = tablalotes[filadeta.lote].siguiente;
+                            cantidadlote =
+                                tablalotes[filadeta.lote].cantidadlote;
                         } else {
                             primero = true;
                             let idx_nuevo = stocksnuevos.findIndex(
@@ -586,29 +636,43 @@
                                     lote: lotenuevo.lote,
                                     cliente: lotenuevo.cliente,
                                 };
-                                //let recordlote = await pb
-                                //    .collection("lotes")
-                                //    .create(lotedata);
-                                let recordlote = {
-                                    id: "inventado_" + i + j,
-                                    ...lotedata,
-                                };
-                                pb_lotes.push(recordlote)
+                                let recordlote = await pb
+                                    .collection("lotes")
+                                    .create(lotedata);
+                                //let recordlote = {
+                                //    id: "inventado_" + i + j,
+                                //    ...lotedata,
+                                //};
+                                //pb_lotes.push(recordlote)
+                                cantidadlote = lotenuevo.cantidad;
                                 idlote = recordlote.id;
                                 tablalotes[filadeta.lote] = {
                                     idlote,
                                     siguiente: "",
+                                    cantidadlote,
+                                    pendientelote,
                                 };
                             }
                         }
                     } else {
                         if (tablalotes[idlote]) {
                             siguiente = tablalotes[idlote].siguiente;
+                            cantidadlote = tablalotes[idlote].cantidadlote;
+                            pendientelote = tablalotes[idlote].pendientelote;
                         } else {
+                            let idx_lote = stock.findIndex(
+                                (s) => s.id == idlote,
+                            );
+                            let lot = stock[idx_lote];
                             tablalotes[idlote] = {
                                 idlote,
-                                siguiente: "",
+                                siguiente: lot.detallemovimiento,
+                                cantidadlote: lot.cantidad,
+                                pendientelote: lot.pendiente,
                             };
+                            siguiente = lot.detallemovimiento;
+                            cantidadlote = lot.cantidad;
+                            pendientelote = lot.pendiente;
                         }
                     }
 
@@ -622,25 +686,27 @@
                         cliente: filadeta.cliente,
                         remito: filadeta.remito,
                         historial: filadeta.historial,
+                        devolucion: filadeta.devolucion,
                         primero,
                         siguiente,
                     };
-                    //let recorddetalle = await pb
-                    //    .collection("detallemovimientos")
-                    //    .create(detalle);
-                    let recorddetalle = {
-                        id: "inventado_" + i + j,
-                        ...datadetalle,
-                    };
-                    pb_detas.push(recorddetalle)
-                    console.log(tablalotes);
-                    console.log(idlote);
-                    console.log(nuevoid);
+                    let recorddetalle = await pb
+                        .collection("detallemovimientos")
+                        .create(datadetalle);
+                    //let recorddetalle = {
+                    //    id: "inventado_" + i + j,
+                    //    ...datadetalle,
+                    //};
+                    //pb_detas.push(recorddetalle)
                     if (nuevolote) {
-                        console.log("es nuevi")
                         tablalotes[nuevoid].siguiente = recorddetalle.id;
                     } else {
                         tablalotes[idlote].siguiente = recorddetalle.id;
+                        tablalotes[idlote].cantidadlote =
+                            cantidadlote + factorantingreso * fila.cantidad;
+                        tablalotes[idlote].pendientelote =
+                            pendientelote + fila.pendiente;
+                        cantidadlote = tablalotes[nuevoid].cantidadlote;
                     }
 
                     let datalotedetalle = {
@@ -648,25 +714,35 @@
                     };
                     if (!nuevolote) {
                         datalotedetalle.cantidad =
-                            fila.cantidadlote + fila.cantidad;
+                            cantidadlote + factorantingreso * fila.cantidad;
+                        datalotedetalle.pendiente =
+                            pendientelote + fila.pendiente;
+                        if (datalotedetalle.cantidad == 0 && cerrarLotes) {
+                            datalotedetalle.cerrado = 1;
+                        }
+                    } else {
+                        if (
+                            tablalotes[nuevoid].cantidadlote == 0 &&
+                            cerrarLotes
+                        ) {
+                            datalotedetalle.cerrado = 1;
+                        }
                     }
-                    ///await pb
-                    ///    .collection("lotes")
-                    ///    .update(idlote, datalotedetalle);
+
+                    await pb
+                        .collection("lotes")
+                        .update(idlote, datalotedetalle);
                 }
             } catch (err) {
                 console.error(err);
                 errores.push(filamov.remito);
             }
         }
-        //console.log(movimientosrows);
-        //console.log(stocksnuevos);
-        //console.log(stock);
-        console.log(pb_lotes)
-        console.log(pb_movs)
-        console.log(pb_detas)
-        
-        
+
+        //console.log(pb_lotes)
+        //console.log(pb_movs)
+        //console.log(pb_detas)
+
         if (errores.length > 0) {
             Swal.fire(
                 "Error movimientos",
@@ -674,7 +750,6 @@
                 "error",
             );
         } else {
-            
             movimientosrows = [];
             stocksnuevos = [];
             Swal.fire(
@@ -683,6 +758,11 @@
                 "success",
             );
         }
+    }
+    //Cerrar
+    function onChangeCierre() {
+        detallecierre.cerrarLotes = cerrarLotes;
+        storagecierre.save(detallecierre);
     }
     //tab
     function changeTab(p_tab) {
@@ -734,9 +814,11 @@
                 bind:remito={remitoMov}
                 bind:observacion
                 bind:ingreso
+                bind:cerrarLotes
                 {movimientosrows}
                 {onInputRemito}
                 {procesar}
+                {onChangeCierre}
             />
             <div
                 class="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700 pb-1"

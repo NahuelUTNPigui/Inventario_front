@@ -12,7 +12,7 @@
     let fechadesde = $state("");
     let fechahasta = $state("");
     let { 
-        lote = "",codigolote="",
+        lote = "",codigolote="",cliente="",
         openEgresoModal=()=>{},
         openIngresoModal=()=>{}
      } = $props();
@@ -90,9 +90,10 @@
             ingreso: 1,
             lote:codigolote, 
             edit: false,
+
         };
         storageMovimiento.save(detallemovimiento)
-        s
+        
         goto("/movimientos/0");
     }
     export async function getData() {

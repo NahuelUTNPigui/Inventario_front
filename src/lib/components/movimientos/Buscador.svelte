@@ -12,6 +12,7 @@
         fechadesde = $bindable(""),
         fechahasta = $bindable(""),
         tipo = $bindable(""),
+        devolucionFiltro=$bindable(false),
         clientes = [],
         tipos = [],
         data = [],
@@ -93,7 +94,7 @@
         </div>
         <!--Filtros-->
         <div
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-1 md:p-2 bg-transparent rounded-lg"
+            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 p-1 md:p-2 bg-transparent rounded-lg"
         >
             <!-- Input de búsqueda -->
             <div
@@ -340,6 +341,36 @@
                                 bind:value={remito}
                             />
                         </label>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="dev" class="label mb-0 pb-0">
+                            <span
+                                class="
+                                    label-text tracking-wide
+                                    text-md uppercase
+                                    font-semibold dark:text-gray-400
+                                    text-gray-500
+                                "
+                            >
+                                Devolución</span
+                            >
+                        </label>
+                        <select
+                        id="dev"
+                            class="
+                                bg-white dark:bg-slate-900
+                                border
+                                border-gray-300 dark:border-gray-600
+                                rounded-md px-3 py-1.5 text-sm
+                                focus:outline-none focus:ring-1 focus:ring-gray-700 focus:border-gray-700
+                            "
+                            onchange={filterUpdate}
+                            bind:value={devolucionFiltro}
+                        >
+                            <option value={false}>Todos</option>
+                            <option value={true}>Solo devolución</option>
+                            
+                        </select>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 gap-x-4 gap-y-2 w-full mt-2 mb-1">

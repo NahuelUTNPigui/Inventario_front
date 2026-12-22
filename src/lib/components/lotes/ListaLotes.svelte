@@ -16,6 +16,7 @@
         clickTodos = () => {},
         clickFila = (id) => {},
         enFila = (id) => {},
+        movpendientes = [],
         todos = $bindable(false),
         pageSize = $bindable(15),
     } = $props();

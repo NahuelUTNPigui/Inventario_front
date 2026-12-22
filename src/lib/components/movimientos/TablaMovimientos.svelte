@@ -38,7 +38,7 @@
             paginaActual * pageSize,
         ),
     );
-    $effect(()=>console.log(rows))
+    
     
     let grupos = $derived.by(() => {
         let hashgrupos = {};
@@ -46,7 +46,8 @@
 
         for (let i = 0; i < rows.length; i++) {
             let fila = rows[i];
-            let filahash = fila.remito.length>0?fila.remito:fila.movimiento+fila.movimiento
+            let fecha = fila.expand.movimiento.fecha
+            let filahash = fila.remito.length>0?fila.remito+fecha:fila.movimiento+fila.movimiento
             if (hashgrupos[filahash]) {
                 hashgrupos[filahash].detalles.push(fila);
             } else {
@@ -179,9 +180,7 @@
                                     <thead>
                                         <tr class="text-left text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                             <th class=" px-4 py-2 font-medium">Producto</th>
-                                            <th class=" px-4 py-2 font-medium">Cliente</th>
                                             <th class=" px-4 py-2 font-medium">Cantidad/Pendiente</th>
-                                            <th class=" px-4 py-2 font-medium">Lote</th>
                                             <th class=" px-2 py-2"></th>
                                         </tr>
                                     </thead>
@@ -190,9 +189,6 @@
                                             <tr class="transition-colors hover:bg-slate-100 dark:hover:bg-slate-700/30">
                                                 <td class="px-4 py-2 font-medium">
                                                     {d.expand.producto.nombre}
-                                                </td>
-                                                <td class="px-4 py-2 font-medium">
-                                                    {d.expand.cliente.nombre}
                                                 </td>
                                                 <td class="px-4 py-2">
                                                     <div class="flex items-center gap-2">

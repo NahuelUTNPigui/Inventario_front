@@ -231,6 +231,7 @@
             remito: remitomov,
         };
         try {
+            
             let recordmov = await pb
                 .collection("movimientos")
                 .create(movimiento);
@@ -670,6 +671,7 @@
                     bind:this={movimientoRef}
                     codigolote={codigo}
                     lote={id}
+                    {cliente}
                     {openEgresoModal}
                     {openIngresoModal}
                 />

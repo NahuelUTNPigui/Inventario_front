@@ -12,6 +12,8 @@
     import ListaLotes from "$lib/components/lotes/ListaLotes.svelte";
     import FilterPill from "$lib/components/FilterPill.svelte";
     import { getNombreFecha, getNombreLista } from "$lib/genericos/strings";
+    import estilos from "$lib/estilos";
+    import { getDateCorrect } from "$lib/genericos/strings";
     let ruta = import.meta.env.VITE_RUTA;
     const pb = new PocketBase(ruta);
 
@@ -40,7 +42,7 @@
     let clientes = $state([]);
     let lotes = $state([]);
     let lotesrows = $state();
-    let movpendientes = $state({})
+    let movpendientes = $state({});
     //storage
     let defaultlote = {
         id: "",
@@ -56,7 +58,7 @@
         cliente: "",
         remito: "",
         lote: "",
-        detallemovimiento:"",
+        detallemovimiento: "",
         edit: false,
     };
     let detallelote = $state(defaultlote);
@@ -74,7 +76,15 @@
     };
     let detalleFiltos = $state(defaultFiltros);
     let storageFiltro = createStorageProxy("lotesFiltros", defaultFiltros);
+
+    let defaultUndo = {
+        listaUndo: [],
+    };
+    let detalleUndo = $state(defaultUndo);
+    let storageUndo = createStorageProxy("listaUndo", defaultUndo);
     //fin storage
+    //undo list
+    let listaUndo = $state([]);
     //seleccionados
     let lotesSelect = $state({});
     function clickFila(id) {
@@ -201,7 +211,7 @@
                         : "",
                 cierre:
                     c.fechacierre.length > 0 ? c.fechacierre.split(" ")[0] : "",
-                detallemovimiento:c.detallemovimiento,
+                detallemovimiento: c.detallemovimiento,
                 edit: true,
             };
 
@@ -234,7 +244,7 @@
                         : "",
                 cierre:
                     c.fechacierre.length > 0 ? c.fechacierre.split(" ")[0] : "",
-                detallemovimiento:c.detallemovimiento,
+                detallemovimiento: c.detallemovimiento,
                 edit: false,
             };
             storageLote.save(detallelote);
@@ -392,35 +402,36 @@
     }
     async function getPendientes() {
         const recordsm = await pb.collection("detallemovimientos").getFullList({
-            expand: "movimiento,producto",
+            expand: "movimiento",
             filter: `movimiento.active = true && eliminado=false && pendiente > 0 && movimiento.ingreso = 1`,
             sort: "-movimiento.fecha",
         });
-        movpendientes = {}
-        for(let i = 0;i<recordsm.length;i++){
-            let fila = recordsm[i]
-            if(movpendientes[fila.lote]){
-                movpendientes[fila.lote].detalles.push(fila)
-            }
-            else{
-                movpendientes[fila.lote]={
-                    detalles:[fila]
-                }
-            }
-        }
+        movpendientes = recordsm;
     }
     async function getData() {
-        await getPendientes()
+        await getPendientes();
         const recordsl = await pb.collection("lotes").getFullList({
             filter: `active = true`,
             expand: "producto,unidad",
             sort: "-fechaingreso",
         });
 
-        lotes = recordsl.map((c) => ({ ...c }));
-        
-        cargado = true;
+        lotes = recordsl.map((c) => ({ ...c, pendientes: [] }));
+        //diccionario id -> idx
+        let lotes_idx = {};
+        for (let i = 0; i < movpendientes.length; i++) {
+            let fila = movpendientes[i];
+            let idx_lote = -1;
+            if (lotes_idx[fila.lote]) {
+                idx_lote = lotes_idx[fila.lote];
+            } else {
+                idx_lote = lotes.findIndex((l) => l.id == fila.lote);
+                lotes_idx[fila.lote] = idx_lote;
+            }
+            lotes[idx_lote].pendientes.push(fila);
+        }
 
+        cargado = true;
     }
     async function getListas() {
         clientes = [];
@@ -435,6 +446,8 @@
     }
     onMount(async () => {
         detalleFiltos = storageFiltro.load();
+        detalleUndo = storageUndo.load();
+        listaUndo = detalleUndo.listaUndo;
         cliente = detalleFiltos.cliente;
         codigo = detalleFiltos.codigo;
         estado = detalleFiltos.estado;
@@ -458,6 +471,184 @@
     let nombreestado = $derived(
         estado == "" ? "" : getNombreLista(estado, estados),
     );
+
+    //pendientes
+    let idpendiente = $state("");
+    let idlotependiente = $state("");
+    let cantidadlote = $state(0);
+    let pendientelote = $state(0);
+    let pendientedetalle = $state(0);
+    let cantidaddetalle = $state(0);
+    let fechaegreso = $state("");
+    let onlydatefecha = $derived(fechaegreso.length>0?fechaegreso.split(" ")[0]:"")
+    function openEgresoModal(d_id, l_id) {
+        let d_idx = movpendientes.findIndex((u) => u.id == d_id);
+        if (d_idx != -1) {
+            let d = movpendientes[d_idx];
+            let l_idx = lotes.findIndex((l) => l.id == l_id);
+            if (l_idx != -1) {
+                let l = lotes[l_idx];
+                idlotependiente = l.id;
+                cantidadlote = l.cantidad;
+                pendientelote = l.pendiente;
+                idpendiente = d.id;
+                pendientedetalle = d.pendiente;
+                cantidaddetalle = d.cantidad;
+                fechaegreso = d.expand.movimiento.fecha;
+                egresomovlote.showModal();
+            }
+        }
+    }
+    async function crearEgreso() {
+        let datalote = {
+            cantidad: cantidadlote - pendientedetalle,
+            pendiente: pendientelote - pendientedetalle,
+        };
+        let datadetalle = {
+            pendiente: 0,
+            cantidad: cantidaddetalle + pendientedetalle,
+            //pendienteViejo:pendientedetalle
+        };
+        //undo
+        let undoMove = {
+            iddetalle: idpendiente,
+            idlote: idlotependiente,
+            pendiente: pendientedetalle,
+            cantidadlote,
+            pendientelote,
+            cantidaddetalle,
+        };
+        listaUndo.push(undoMove);
+        detalleUndo.listaUndo = listaUndo;
+        storageUndo.save(detalleUndo);
+        let detas = await getAllDetallesLoteFecha(idlotependiente, onlydatefecha);
+
+        let cadena = getCadena(detas, iddetalle);
+        try {
+            for (let i = 0; i < cadena.length; i++) {
+                let fila = cadena[i];
+                let datahistorial = {
+                    historial: fila.historial - pendientedetalle,
+                };
+                await pb
+                    .collection("detallemovimientos")
+                    .update(fila.id, datahistorial);
+            }
+            await pb
+                .collection("detallemovimientos")
+                .update(idpendiente, datadetalle);
+            await pb.collection("lotes").update(idlotependiente, datalote);
+            Swal.fire("Éxito egreso", "Se logró crear el egreso", "success");
+            await getData();
+            filterUpdate();
+        } catch (err) {
+            console.error(err);
+            Swal.fire("Error egreso", "No se logró crear el egreso", "error");
+        }
+    }
+    async function undoEgreso(iddeta) {
+        let idx_deta = listaUndo.findIndex((d) => d.iddetalle == iddeta);
+        if (idx_deta != -1) {
+            let undoMove = listaUndo[idx_deta];
+            let pendiente = undoMove.pendiente;
+            cantidadlote = undoMove.cantidadlote;
+            pendientelote = undoMove.pendientelote;
+            cantidaddetalle = undoMove.cantidaddetalle;
+            idpendiente = undoMove.iddetalle;
+            idlotependiente = undoMove.idlote;
+            let datalote = {
+                cantidad: cantidadlote,
+                pendiente: pendientelote,
+            };
+            let datadetalle = {
+                pendiente: pendiente,
+                cantidad: cantidaddetalle,
+                //pendienteViejo:0
+            };
+            //undo
+            listaUndo.splice(idx_deta, 1);
+            detalleUndo.listaUndo = listaUndo;
+            storageUndo.save(detalleUndo);
+            //fin undo
+            let detas = await getAllDetallesLoteFecha(
+                idlotependiente,
+                onlydatefecha,
+            );
+
+            let cadena = getCadena(detas, iddetalle);
+            try {
+                for (let i = 0; i < cadena.length; i++) {
+                    let fila = cadena[i];
+                    let datahistorial = {
+                        historial: fila.historial - pendiente,
+                    };
+                    await pb
+                        .collection("detallemovimientos")
+                        .update(fila.id, datahistorial);
+                }
+                await pb
+                    .collection("detallemovimientos")
+                    .update(idpendiente, datadetalle);
+                await pb.collection("lotes").update(idlotependiente, datalote);
+                Swal.fire(
+                    "Éxito deshacer",
+                    "Se logró deshacer el egreso",
+                    "success",
+                );
+                await getData();
+                filterUpdate();
+            } catch (err) {
+                console.error(err);
+                Swal.fire(
+                    "Error deshacer",
+                    "No se logró deshacer el egreso",
+                    "error",
+                );
+            }
+        }
+    }
+    function confirmUndo(iddeta) {
+        Swal.fire({
+            title: "Deshacer egreso",
+            text: "¿Seguro que deseas deshacer el egreso?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Si",
+            cancelButtonText: "No",
+        }).then(async (result) => {
+            if (result.value) {
+                await undoEgreso(iddeta);
+            }
+        });
+    }
+    // la fecha es del tipo aaaa-MM-dd
+    async function getAllDetallesLoteFecha(idlote, fecha) {
+        //let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`
+        let filtro = `movimiento.active = true && lote='${idlote}' && movimiento.fecha>'${fecha} 02:00:00'`;
+        const recordsm = await pb.collection("detallemovimientos").getFullList({
+            expand: "movimiento",
+            filter: filtro,
+            sort: "created",
+        });
+        let detas = recordsm;
+        return detas;
+    }
+    function getCadena(detas, idprimero) {
+        let cadena = [];
+        let idbuscar = idprimero;
+        let idsiguiente = "";
+        let idx = detas.findIndex((d) => d.id == idprimero);
+
+        if (idx != -1) {
+            for (let i = idx + 1; i < detas.length; i++) {
+                let fila = detas[i];
+                cadena.push(fila);
+            }
+        }
+
+        return cadena;
+    }
+    //fin pendientes
 </script>
 
 <Navbar>
@@ -587,6 +778,8 @@
                     {openEditModal}
                     {clickFila}
                     {enFila}
+                    {movpendientes}
+                    {openEgresoModal}
                 />
             </div>
         </div>
@@ -604,6 +797,7 @@
                 {openEditModal}
                 {clickFila}
                 {enFila}
+                {movpendientes}
             />
         </div>
     {:else}
@@ -618,3 +812,74 @@
         </div>
     {/if}
 </Navbar>
+<dialog id="egresomovlote" class="modal">
+    <div class="modal-box">
+        <h3 class="text-lg font-bold">Crear egreso</h3>
+        <div class="grid grid-cols-1 gap-1 lg:gap-6 mx-1 mb-2">
+            <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+                <label for="Fecha" class="label mb-0 pb-0">
+                    <span
+                        class="
+                            label-text tracking-wide
+                            text-md uppercase
+                            font-semibold dark:text-gray-400
+                            text-gray-500
+                            
+                        "
+                    >
+                        Fecha movimiento
+                    </span>
+                </label>
+                <label
+                    for="ingreso"
+                    class={`text-lg tracking-wide ${estilos.labelcolor} py-0 my-0 px-3`}
+                >
+                    {getDateCorrect(fechaegreso)}
+                </label>
+            </div>
+            <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+                <label for="cantidaddetalle" class="label mb-0 pb-0">
+                    <span
+                        class="
+                            label-text tracking-wide
+                            text-md uppercase
+                            font-semibold dark:text-gray-400
+                            text-gray-500
+                        "
+                    >
+                        Cantidad: {cantidaddetalle}
+                    </span>
+                </label>
+            </div>
+            <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+                <label for="cantidaddetalle" class="label mb-0 pb-0">
+                    <span
+                        class="
+                            label-text tracking-wide
+                            text-md uppercase
+                            font-semibold dark:text-gray-400
+                            text-gray-500
+                        "
+                    >
+                        Pendiente: {pendientedetalle}
+                    </span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-action">
+            <form method="dialog">
+                <button
+                    class="hover:cursor-pointer mt-2 px-10 py-2 bg-[#A94442] text-white font-medium rounded-full shadow-sm hover:bg-red-800 transition-colors text-base"
+                >
+                    Cerrar
+                </button>
+                <button
+                    onclick={crearEgreso}
+                    class="hover:cursor-pointer mt-2 px-5 py-1 md:py-2 md:px-10 bg-[#115642] text-white font-medium rounded-full shadow-sm hover:bg-green-700 transition-colors text-base"
+                >
+                    Crear Egreso
+                </button>
+            </form>
+        </div>
+    </div>
+</dialog>

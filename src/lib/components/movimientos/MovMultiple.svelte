@@ -5,9 +5,11 @@
         observacion = $bindable(""),
         remito = $bindable(""),
         ingreso = $bindable(0),
+        cerrarLotes = $bindable(false),
         onInputRemito = () => {},
         movimientosrows = [],
         procesar = () => {},
+        onChangeCierre = () => {},
     } = $props();
 </script>
 
@@ -86,19 +88,32 @@
             />
         </label>
     </div>
+
     <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1 mt-4">
         <button
             onclick={procesar}
-            
             class="
                 cursor-pointer w-full
                 dark:bg-red-900 dark:hover:bg-red-800
                 bg-red-900 hover:bg-red-800
                 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200
             "
-            disabled={movimientosrows.length ==0 }
+            disabled={movimientosrows.length == 0}
         >
             Procesar
         </button>
+    </div>
+    <div class="mb-1 lg:mb-0 col-span-2 lg:col-span-1">
+        <div class="mb-1 lg:mb-0 col-span-1 lg:col-span-2">
+            <label class="label">
+                <input
+                    type="checkbox"
+                    bind:checked={cerrarLotes}
+                    class="checkbox"
+                    onchange={onChangeCierre}
+                />
+                Cerrar lotes
+            </label>
+        </div>
     </div>
 </div>

@@ -52,7 +52,10 @@
 ### Nuevo producto lote
 
 # Mejoras
-* Algún mensaje de que se agrego el detalle
+* Hacer la ola de edicion 
+* hacer ola de eliminacion 
+* Hacer ola de pendiente
+* Malisimo lo de la ola
 * Ahora agrupo los detalles en remitos, cómo hago cuando quiero eliminar todos los detalles de un movimientos. 
 * Hacer una lista desplegable de los pendientes en la lista de stock tanto inicio como lotes
 * Fijarse lo de tener multiples pendientes. Para mi el truco de la ola re va
@@ -60,8 +63,7 @@
 * Hacer ingresos y egresos multiples
 * Corregir error de que no se elige el cliente para el producto
 * Hacer que un producto se pueda asociar a varios clientes
-* Hacer la ola de edicion 
-* hacer ola de eliminacion 
+
 * Eliminar la lista de pendientes
 * Los undo deben ser globales? Como hago? Guardo la base de datos de los undo
 * En productos nuevo en focus de generico cuando apretas enter se cambia de valor
@@ -128,7 +130,9 @@
 #  Listos
 * Ver los movimientos como los servicios de creciente fertil 
 * desengresar pendientes, deshacer acciones
-
+* Cerrar los movimientos de egreso que quitan la mercancia
+* Validaciones en multiples remitos
+* Lista de movimientos en celulares
 # # Eliminar movimientos
 * Los movimientos de ingreso tienen un atributo que dice primero, se va a borrar el lote
 
